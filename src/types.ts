@@ -48,6 +48,15 @@ export interface Restaurant {
   tagEmoji?: string;
 }
 
+export interface NearbySupermarket {
+  name: string;
+  badge?: string;
+  walkTime: string;
+  hours: string;
+  description: string;
+  googleMapsUrl: string;
+}
+
 export interface HotelInfo {
   id: string;
   name: string;
@@ -68,6 +77,7 @@ export interface HotelInfo {
   stationExit: string;
   highlights: string[];
   familyTips: string[];
+  nearbySupermarkets?: NearbySupermarket[];
 }
 
 export interface TransportInfo {

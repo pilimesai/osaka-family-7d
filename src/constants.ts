@@ -44,6 +44,40 @@ export const HOTELS: HotelInfo[] = [
     familyTips: [
       '推推車時從八條西口出來均為無障礙平面步道，不必上下樓梯或搬行李。',
       '2 樓大浴場開放時間：06:00-10:00 / 15:00-01:00，晚上可帶小朋友先泡舒服的熱水澡再睡覺。'
+    ],
+    nearbySupermarkets: [
+      {
+        name: 'KOHYO 超市（AEON MALL KYOTO 1F）',
+        badge: '最推薦・大型超市',
+        walkTime: '步行約 5 分鐘',
+        hours: '09:00–22:00',
+        description: '離飯店最近的大型超市（與 3F Workman Colors 同棟），生鮮水果、冬季草莓、十勝鮮奶、零食飲料與晚間特價熟食一應俱全。',
+        googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=KOHYO+AEON+MALL+KYOTO'
+      },
+      {
+        name: '成城石井（JR 京都站內）',
+        badge: '精品超市',
+        walkTime: '步行約 2–3 分鐘',
+        hours: '約 08:00–21:30',
+        description: '位於京都車站構內，主打嚴選進口零食、起司、精緻甜點與特色飲品，適合順手買回飯店當點心。',
+        googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=成城石井+京都駅'
+      },
+      {
+        name: 'LOPIA 超市（Yodobashi Kyoto B2）',
+        badge: '高 CP 值・日版 Costco',
+        walkTime: '步行約 8–10 分鐘（烏丸口側）',
+        hours: '10:00–20:00',
+        description: '穿過京都車站即可抵達的高人氣平價超市，大份量壽司、熟食與零食超划算（多以現金結帳為主，建議備現鈔）。',
+        googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=LOPIA+京都ヨドバシ店'
+      },
+      {
+        name: '唐吉訶德（Avanti B1）＆ 7-Eleven',
+        badge: '深夜補貨',
+        walkTime: '步行約 1–2 分鐘',
+        hours: '唐吉訶德 09:00–24:00 / 7-11 24H',
+        description: '就在飯店對面與旁側，晚上想買宵夜、泡麵、飲料、藥妝或日常用品最省力。',
+        googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=ドン・キホーテ+京都アバンティ店'
+      }
     ]
   },
   {
@@ -78,6 +112,40 @@ export const HOTELS: HotelInfo[] = [
     familyTips: [
       '心齋橋逛街若買太多戰利品或小孩喊累，隨時可步行 2 分鐘回飯店放東西、上廁所或小憩。',
       '最後一天（2/6）早上 11:00 退房後，可將全部行李免費寄放在櫃檯，輕裝在心齋橋周邊吃午餐採買，下午再回飯店提行李去搭南海電鐵 Rapi:t。'
+    ],
+    nearbySupermarkets: [
+      {
+        name: 'AEON Food Style 東心齋橋店（原 foodium）',
+        badge: '最推薦・24 小時',
+        walkTime: '步行約 4–5 分鐘',
+        hours: '24 小時營業',
+        description: '同在東心齋橋 1 丁目（近長堀橋方向），隨時買冬季草莓、鮮奶、優格、隔天早餐、零食與宵夜最順路！',
+        googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=イオンフードスタイル東心斎橋店'
+      },
+      {
+        name: '大丸心齋橋店 本館 B2 食品樓層',
+        badge: '百貨級生鮮熟食',
+        walkTime: '步行約 3–4 分鐘',
+        hours: '生鮮食品 10:00–20:00（Food Hall 至 22:00）',
+        description: '就在心齋橋商店街旁，高品質日本水果、精緻熟食便當、甜點與伴手禮一次買齊。',
+        googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=大丸心斎橋店'
+      },
+      {
+        name: '玉出超市（スーパー玉出 周防町店）',
+        badge: '在地超平價・24 小時',
+        walkTime: '步行約 8–10 分鐘',
+        hours: '24 小時營業',
+        description: '大阪特色平價超市，飲料、泡麵與零食價格極親民（通常不提供退稅，建議準備現金）。',
+        googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=スーパー玉出+周防町店'
+      },
+      {
+        name: 'LIFE Central Square 難波店',
+        badge: '超大型旗艦超市',
+        walkTime: '步行約 15 分鐘（或地鐵 1 站至難波）',
+        hours: '09:30–24:00',
+        description: 'JR 難波站旁超大型賣場，生鮮水果、熟食區與自家烘焙坊「小麥之鄉」口碑極佳，並設有免稅櫃檯。',
+        googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=セントラルスクエアなんば店'
+      }
     ]
   }
 ];

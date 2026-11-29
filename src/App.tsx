@@ -1336,6 +1336,65 @@ function App() {
                         </ul>
                       </div>
                     </div>
+
+                    {/* Nearby Supermarkets */}
+                    {selectedHotel.nearbySupermarkets && selectedHotel.nearbySupermarkets.length > 0 && (
+                      <div className="bg-white rounded-3xl p-6 border border-stone-200 shadow-sm space-y-4">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5">
+                            <div className="p-2 bg-emerald-50 text-emerald-600 rounded-xl">
+                              <Store className="w-5 h-5" />
+                            </div>
+                            <div>
+                              <h4 className="font-black text-stone-900 text-base">周邊超市與補貨地圖 🛒</h4>
+                              <p className="text-xs text-stone-500">1–2 月正值日本草莓季，晚上回飯店順路買草莓、鮮奶與宵夜超划算！</p>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                          {selectedHotel.nearbySupermarkets.map((market, idx) => (
+                            <div
+                              key={idx}
+                              className="rounded-2xl p-4 border border-stone-200/80 bg-stone-50/60 hover:border-emerald-300 hover:bg-emerald-50/30 transition-all flex flex-col justify-between gap-3"
+                            >
+                              <div className="space-y-2">
+                                <div className="flex items-start justify-between gap-2">
+                                  <h5 className="font-black text-stone-900 text-sm leading-snug">{market.name}</h5>
+                                  {market.badge && (
+                                    <span className="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">
+                                      {market.badge}
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-stone-600">
+                                  <span className="inline-flex items-center gap-1 bg-white px-2 py-0.5 rounded-lg border border-stone-200">
+                                    <Footprints className="w-3 h-3 text-rose-500" />
+                                    {market.walkTime}
+                                  </span>
+                                  <span className="inline-flex items-center gap-1 bg-white px-2 py-0.5 rounded-lg border border-stone-200">
+                                    <Clock className="w-3 h-3 text-amber-600" />
+                                    {market.hours}
+                                  </span>
+                                </div>
+                                <p className="text-xs text-stone-600 leading-relaxed">{market.description}</p>
+                              </div>
+
+                              <a
+                                href={market.googleMapsUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-emerald-700 bg-white hover:bg-emerald-600 hover:text-white border border-emerald-200 px-3 py-2 rounded-xl transition-colors"
+                              >
+                                <MapPin className="w-3.5 h-3.5" />
+                                <span>Google 地圖導航</span>
+                                <ExternalLink className="w-3 h-3" />
+                              </a>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </motion.div>
                 )}
               </motion.div>
