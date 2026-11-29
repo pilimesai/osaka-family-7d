@@ -338,6 +338,7 @@ const ACTIVITY_MAP_RULES: ActivityMapItem[] = [
   { keywords: ['神座拉麵', '神座'], name: '神座拉麵 (京都站)', url: 'https://maps.google.com/?q=Dotonbori+Kamukura+Kyoto+Station' },
 
   { keywords: ['Workman', 'AEON MALL'], name: 'AEON MALL KYOTO', url: 'https://maps.google.com/?q=AEON+MALL+KYOTO' },
+  { keywords: ['ROUND1', 'ラウンドワン', '夾娃娃'], name: 'ROUND1 梅田店', url: 'https://maps.google.com/?q=ROUND1+Umeda+Osaka' },
   { keywords: ['Hotel Vischio', 'Vischio', '比偲奇'], name: 'Hotel Vischio Kyoto', url: 'https://maps.google.com/?q=Hotel+Vischio+Kyoto' },
   { keywords: ['法拉格', 'THE FLAG', '心齋橋法拉格'], name: '心齋橋法拉格飯店', url: 'https://maps.google.com/?q=HOTEL+THE+FLAG+Shinsaibashi' },
 
