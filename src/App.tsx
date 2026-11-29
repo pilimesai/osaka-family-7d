@@ -881,6 +881,48 @@ function App() {
                           </div>
                         )}
 
+                        {/* ── Nearby Supermarkets Card (Daily Itinerary) ── */}
+                        {currentDayHotel?.nearbySupermarkets && currentDayHotel.nearbySupermarkets.length > 0 && (
+                          <div className="info-card">
+                            <div className="info-card-header" style={{ background: 'linear-gradient(135deg, #ECFDF5, #D1FAE5)' }}>
+                              <Store className="w-4 h-4 text-emerald-600" />
+                              <span className="text-emerald-950 font-black">今日住宿周邊超市 🛒</span>
+                            </div>
+                            <div className="p-3.5 space-y-2.5">
+                              {currentDayHotel.nearbySupermarkets.map((market, idx) => (
+                                <div
+                                  key={idx}
+                                  className="rounded-xl p-2.5 border border-stone-200/80 bg-stone-50/70 space-y-1.5"
+                                >
+                                  <div className="flex items-start justify-between gap-1.5">
+                                    <span className="text-[12px] font-black text-stone-900 leading-snug">{market.name}</span>
+                                    {market.badge && (
+                                      <span className="shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">
+                                        {market.badge}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-stone-600 font-medium">
+                                    <span>🚶 {market.walkTime}</span>
+                                    <span>🕐 {market.hours}</span>
+                                  </div>
+                                  <p className="text-[11px] text-stone-500 leading-relaxed">{market.description}</p>
+                                  <a
+                                    href={market.googleMapsUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:text-emerald-800 hover:underline pt-0.5"
+                                  >
+                                    <MapPin className="w-3 h-3" />
+                                    <span>Google 地圖導航</span>
+                                    <ExternalLink className="w-3 h-3" />
+                                  </a>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
                         {/* ── Transport Card ── */}
                         <div className="info-card">
                           <div className="info-card-header">
