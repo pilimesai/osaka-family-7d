@@ -446,9 +446,20 @@ interface DayRouteStop {
   query: string;
 }
 
-const DAY_ROUTES: Record<number, { modeLabel: string; stops: DayRouteStop[] }> = {
+interface DayRouteConfig {
+  modeLabel: string;
+  travelMode?: 'driving' | 'walking' | 'transit';
+  stops: DayRouteStop[];
+  walkingSegment?: {
+    label: string;
+    stops: DayRouteStop[];
+  };
+}
+
+const DAY_ROUTES: Record<number, DayRouteConfig> = {
   1: {
     modeLabel: '🚐 Get-e 專車直達（約 1h18m）',
+    travelMode: 'driving',
     stops: [
       { label: '關西機場 T2', query: 'Kansai International Airport Terminal 2' },
       { label: 'Hotel Vischio Kyoto', query: 'Hotel Vischio Kyoto' },
@@ -456,7 +467,8 @@ const DAY_ROUTES: Record<number, { modeLabel: string; stops: DayRouteStop[] }> =
     ],
   },
   2: {
-    modeLabel: '🚆 嵐山單向 → 烏丸 NANGA → 🚕 teamLab',
+    modeLabel: '🚆 嵐山單向 → 烏丸 NANGA → 🏨 彈性休息／teamLab',
+    travelMode: 'transit',
     stops: [
       { label: 'JR 嵯峨嵐山', query: 'Saga-Arashiyama Station' },
       { label: '竹林＆天龍寺', query: 'Tenryu-ji Temple Kyoto' },
@@ -465,9 +477,20 @@ const DAY_ROUTES: Record<number, { modeLabel: string; stops: DayRouteStop[] }> =
       { label: 'teamLab', query: 'teamLab Biovortex Kyoto' },
       { label: 'Porta 炸豬排', query: 'Katsukura Kyoto Porta' },
     ],
+    walkingSegment: {
+      label: '嵐山步行段地圖',
+      stops: [
+        { label: 'JR 嵯峨嵐山', query: 'Saga-Arashiyama Station' },
+        { label: '竹林小徑', query: 'Arashiyama Bamboo Grove' },
+        { label: '天龍寺', query: 'Tenryu-ji Temple Kyoto' },
+        { label: '渡月橋', query: 'Togetsukyo Bridge Kyoto' },
+        { label: '阪急嵐山站', query: 'Hankyu Arashiyama Station' },
+      ],
+    },
   },
   3: {
     modeLabel: '🚌 KKday 一日團（行李隨車去大阪）',
+    travelMode: 'driving',
     stops: [
       { label: '京都八條口巴士', query: 'Kyoto Station Hachijo Gate Bus Stop' },
       { label: '天橋立', query: 'Amanohashidate View Land' },
@@ -478,6 +501,7 @@ const DAY_ROUTES: Record<number, { modeLabel: string; stops: DayRouteStop[] }> =
   },
   4: {
     modeLabel: '🚇 御堂筋線＋09:00 直達公車 → 下午慢活逛街',
+    travelMode: 'transit',
     stops: [
       { label: '心齋橋法拉格', query: 'HOTEL THE FLAG Shinsaibashi' },
       { label: '箕面萱野站', query: 'Minoh-kayano Station' },
@@ -489,6 +513,7 @@ const DAY_ROUTES: Record<number, { modeLabel: string; stops: DayRouteStop[] }> =
   },
   5: {
     modeLabel: '🚆 阪急池田 → 梅田順遊 → 回飯店放貨 → しゃぶ亭',
+    travelMode: 'transit',
     stops: [
       { label: '池田泡麵博物館', query: 'Cup Noodles Museum Osaka Ikeda' },
       { label: '美々卯 LUCUA', query: 'Mimiu LUCUA Osaka' },
@@ -500,6 +525,7 @@ const DAY_ROUTES: Record<number, { modeLabel: string; stops: DayRouteStop[] }> =
   },
   6: {
     modeLabel: '🚇 中央線大阪港全日 → 回心齋橋吃除夕燒肉',
+    travelMode: 'transit',
     stops: [
       { label: '樂高樂園', query: 'Legoland Discovery Center Osaka' },
       { label: '海遊館', query: 'Osaka Aquarium Kaiyukan' },
@@ -510,18 +536,34 @@ const DAY_ROUTES: Record<number, { modeLabel: string; stops: DayRouteStop[] }> =
   },
   7: {
     modeLabel: '🚶 難波晨間散步 → 10:30 專車往關西機場 T1',
+    travelMode: 'transit',
     stops: [
       { label: '心齋橋法拉格', query: 'HOTEL THE FLAG Shinsaibashi' },
       { label: '難波八阪神社', query: 'Namba Yasaka Shrine' },
       { label: 'りくろー難波本店', query: 'Rikuro Ojisan Namba Main Store' },
       { label: '關西機場 T1', query: 'Kansai International Airport Terminal 1' },
     ],
+    walkingSegment: {
+      label: '難波步行段地圖',
+      stops: [
+        { label: '心齋橋法拉格', query: 'HOTEL THE FLAG Shinsaibashi' },
+        { label: '難波八阪神社', query: 'Namba Yasaka Shrine' },
+        { label: 'りくろー難波本店', query: 'Rikuro Ojisan Namba Main Store' },
+      ],
+    },
   },
 };
 
-function buildDayRouteUrl(stops: DayRouteStop[]): string {
+function buildDayRouteUrl(stops: DayRouteStop[], travelMode?: 'driving' | 'walking' | 'transit'): string {
+  // Path-based /maps/dir/ plots all multi-stop pins cleanly; append travelmode for driving/walking
   const path = stops.map(s => encodeURIComponent(s.query)).join('/');
-  return `https://www.google.com/maps/dir/${path}`;
+  if (travelMode === 'driving' || travelMode === 'walking') {
+    const origin = encodeURIComponent(stops[0].query);
+    const destination = encodeURIComponent(stops[stops.length - 1].query);
+    const waypoints = stops.slice(1, -1).map(s => encodeURIComponent(s.query)).join('|');
+    return `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}${waypoints ? `&waypoints=${waypoints}` : ''}&travelmode=${travelMode}`;
+  }
+  return `https://www.google.com/maps/dir/${path}?travelmode=transit`;
 }
 
 function splitWarningSegments(text: string): { main: string; warnings: string[] } {
@@ -556,20 +598,45 @@ function splitWarningSegments(text: string): { main: string; warnings: string[] 
 }
 
 const BOOKING_CHECKLIST = [
-  { day: 'Day 1 (1/31)', item: 'Get-e 機場接送 (KIX T2 → Vischio)', status: '已訂位', tone: 'emerald' as const, detail: '5 人座含增高墊｜出發前 1 天複查碰面口與司機聯絡方式' },
-  { day: 'Day 2 (2/1)', item: 'teamLab Biovortex Kyoto 15:00', status: '已購票', tone: 'emerald' as const, detail: 'Klook 4 大 1 小 ¥20,200｜不可取消，可依政策改期' },
-  { day: 'Day 3 (2/2)', item: 'KKday 天橋立＆伊根併團一日遊', status: '已訂團', tone: 'emerald' as const, detail: '08:45 京都八條口上車｜大行李隨遊覽車帶去大阪' },
-  { day: 'Day 4 (2/3)', item: 'にぎり長次郎 法善寺店 19:00', status: '1/4 自動訂位', tone: 'amber' as const, detail: '節分日熱門｜Muse 排程 1/4 開訂檢查' },
-  { day: 'Day 5 (2/4)', item: '美々卯 LUCUA 10F 12:30', status: '已訂位 3FXK6W', tone: 'emerald' as const, detail: '5 位・にぎわい ¥2,860×4（小孩現場點）｜免費取消至 2/3，當日 100%' },
-  { day: 'Day 5 (2/4)', item: 'しゃぶ亭 心齋橋本店 18:30', status: '已訂位', tone: 'emerald' as const, detail: '5 位桌席｜免費線上取消至 2/3 23:00' },
-  { day: 'Day 6 (2/5)', item: '海遊館門票 ＆ 焼肉力丸 18:45/19:00', status: '1/4・1/6 待辦', tone: 'amber' as const, detail: '力丸 1/4 自動訂位（備案あぶりや）｜海遊館 1/6 檢查開賣' },
-  { day: 'Day 7 (2/6)', item: '大阪→KIX T1 回程機場接送 10:30', status: '1 月中旬預訂', tone: 'rose' as const, detail: '訂 5 人以上含增高墊＋可免費取消（如 Klook HiGo，前一日免費取消）' },
+  { day: 'Day 1 (1/31)', item: 'Get-e 機場接送 (KIX T2 → Vischio)', status: '✓ 已訂位', tone: 'emerald' as const, detail: '5 人座含增高墊｜出發前 1 天複查碰面口與司機聯絡方式' },
+  { day: 'Day 2 (2/1)', item: 'teamLab Biovortex Kyoto 15:00', status: '✓ 已購票', tone: 'emerald' as const, detail: 'Klook 4 大 1 小 ¥20,200｜不可取消，可依政策改期' },
+  { day: 'Day 3 (2/2)', item: 'KKday 天橋立＆伊根併團一日遊', status: '✓ 已訂團', tone: 'emerald' as const, detail: '08:45 京都八條口上車｜大行李隨遊覽車帶去大阪' },
+  { day: 'Day 4 (2/3)', item: 'にぎり長次郎 法善寺店 19:00', status: '⏳ 待訂・1/4 自動查', tone: 'orange' as const, detail: '節分日熱門｜Muse 排程 1/4 開訂檢查（免卡才訂）' },
+  { day: 'Day 5 (2/4)', item: '美々卯 LUCUA 10F 12:30', status: '✓ 已訂位', tone: 'emerald' as const, detail: '5 位・にぎわい ¥2,860×4（小孩現場點）｜免費取消至 2/3，當日 100%（編號查個人信箱）' },
+  { day: 'Day 5 (2/4)', item: 'しゃぶ亭 心齋橋本店 18:30', status: '✓ 已訂位', tone: 'emerald' as const, detail: '5 位桌席｜免費線上取消至 2/3 23:00' },
+  { day: 'Day 6 (2/5)', item: '樂高樂園免費入場預約 (2 大 1 小)', status: '⏳ 待訂・官方預約', tone: 'orange' as const, detail: '確認 2/5 預約成功後，再幫進場的 2 位大人買大阪周遊卡（7 歲小孩單買）' },
+  { day: 'Day 6 (2/5)', item: '海遊館電子票 ＆ 焼肉力丸 18:45/19:00', status: '⏳ 待開搶・1/4 & 1/6', tone: 'orange' as const, detail: '力丸 1/4 自動查訂（備案あぶりや）｜海遊館 1/6 查開賣' },
+  { day: 'Day 7 (2/6)', item: '大阪→KIX T1 回程機場接送 10:30', status: '⏳ 待訂・1 月中預訂', tone: 'orange' as const, detail: '訂 5 人以上含增高墊＋可免費取消（如 Klook HiGo，前一日免費取消）' },
 ];
 
+function getTodayTripDay(): number | null {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Tokyo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+    const tripDates: Record<string, number> = {
+      '2027-01-31': 1,
+      '2027-02-01': 2,
+      '2027-02-02': 3,
+      '2027-02-03': 4,
+      '2027-02-04': 5,
+      '2027-02-05': 6,
+      '2027-02-06': 7,
+    };
+    return tripDates[parts] ?? null;
+  } catch {
+    return null;
+  }
+}
+
 function App() {
+  const todayTripDay = getTodayTripDay();
   const [activeTab, setActiveTab] = useState<'itinerary' | 'hotels' | 'shopping' | 'food'>('itinerary');
   const [showUniversalTips, setShowUniversalTips] = useState(false);
-  const [activeDay, setActiveDay] = useState(1);
+  const [activeDay, setActiveDay] = useState<number>(() => todayTripDay ?? 1);
   const [selectedHotelId, setSelectedHotelId] = useState<string>('vischio_kyoto');
   const [copiedText, setCopiedText] = useState<string | null>(null);
   const [previewImage, setPreviewImage] = useState<{ url: string; caption: string } | null>(null);
@@ -686,13 +753,18 @@ function App() {
                     <button
                       key={day.day}
                       onClick={() => setActiveDay(day.day)}
-                      className={`flex-1 min-w-[64px] py-2.5 px-2 rounded-2xl flex flex-col items-center transition-all border ${
+                      className={`relative flex-1 min-w-[64px] py-2.5 px-2 rounded-2xl flex flex-col items-center transition-all border ${
                         activeDay === day.day
                           ? 'border-orange-400 text-white shadow-lg'
                           : 'bg-white border-stone-100 text-stone-400 hover:border-orange-200 hover:text-orange-400'
                       }`}
                       style={activeDay === day.day ? { background: 'linear-gradient(135deg, #F59E0B, #EA580C)' } : {}}
                     >
+                      {todayTripDay === day.day && (
+                        <span className="absolute -top-1.5 right-1 text-[9px] font-black px-1.5 py-0.2 rounded-full bg-emerald-500 text-white shadow-xs">
+                          今天
+                        </span>
+                      )}
                       <span className="text-base mb-0.5">{DAY_EMOJIS[day.day - 1] || '✨'}</span>
                       <span className="text-[9px] uppercase font-bold tracking-wider">Day</span>
                       <span className="text-base font-black leading-none">{day.day}</span>
@@ -745,17 +817,31 @@ function App() {
                               {DAY_ROUTES[currentDay.day].modeLabel}
                             </span>
                           </div>
-                          <a
-                            href={buildDayRouteUrl(DAY_ROUTES[currentDay.day].stops)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-[11px] font-black px-3 py-1.5 rounded-xl text-white shadow-xs transition-all hover:opacity-95 active:scale-95 shrink-0"
-                            style={{ background: 'linear-gradient(135deg, #EA580C, #E11D48)' }}
-                          >
-                            <Navigation className="w-3.5 h-3.5" />
-                            <span>Google Maps 一鍵看整日路線</span>
-                            <ExternalLink className="w-3 h-3 opacity-85" />
-                          </a>
+                          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                            {DAY_ROUTES[currentDay.day].walkingSegment && (
+                              <a
+                                href={buildDayRouteUrl(DAY_ROUTES[currentDay.day].walkingSegment!.stops, 'walking')}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-[11px] font-black px-2.5 py-1.5 rounded-xl text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-all active:scale-95"
+                              >
+                                <Footprints className="w-3.5 h-3.5 text-emerald-600" />
+                                <span>{DAY_ROUTES[currentDay.day].walkingSegment!.label}</span>
+                                <ExternalLink className="w-2.5 h-2.5 opacity-75" />
+                              </a>
+                            )}
+                            <a
+                              href={buildDayRouteUrl(DAY_ROUTES[currentDay.day].stops, DAY_ROUTES[currentDay.day].travelMode)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 text-[11px] font-black px-3 py-1.5 rounded-xl text-white shadow-xs transition-all hover:opacity-95 active:scale-95"
+                              style={{ background: 'linear-gradient(135deg, #EA580C, #E11D48)' }}
+                            >
+                              <Navigation className="w-3.5 h-3.5" />
+                              <span>Google Maps 一鍵看整日路線</span>
+                              <ExternalLink className="w-3 h-3 opacity-85" />
+                            </a>
+                          </div>
                         </div>
                         <div className="flex flex-wrap items-center gap-1.5">
                           {DAY_ROUTES[currentDay.day].stops.map((stop, sIdx, arr) => (
@@ -848,7 +934,8 @@ function App() {
                               const isLandmark = tag?.includes('地點') || fullSemantic.includes('博物館') || fullSemantic.includes('神社') || fullSemantic.includes('勝尾寺') || fullSemantic.includes('天龍寺') || fullSemantic.includes('海遊館') || fullSemantic.includes('樂高') || fullSemantic.includes('teamLab') || fullSemantic.includes('摩天輪');
 
                               const activityEmoji = midEmoji || leadingEmoji || (isMeal ? '🍽️' : isHotel ? '🏨' : isShopping ? '🛍️' : isTransport ? '🚆' : isLandmark ? '📍' : '✨');
-                              const isConfirmedBooking = /已訂位|已購票|已訂機場接送|確認碼/.test(fullSemantic);
+                              const isConfirmedBooking = /已訂位|已購票|已訂機場接送/.test(fullSemantic);
+                              const isPendingBooking = !isConfirmedBooking && /自動查|自動訂位|開賣查核|1 月中先訂|待訂/.test(fullSemantic);
                               const { main: mainText, warnings } = splitWarningSegments(content);
 
                               return (
@@ -858,11 +945,13 @@ function App() {
                                     <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center z-10 mt-2.5 transition-all ${
                                       isConfirmedBooking
                                         ? 'border-emerald-500 bg-emerald-500'
+                                        : isPendingBooking
+                                        ? 'border-orange-500 bg-orange-500'
                                         : idx === 0
                                         ? 'timeline-dot-active border-orange-400 bg-orange-400'
                                         : 'border-orange-300 bg-white'
                                     }`}>
-                                      <div className={`w-2 h-2 rounded-full ${idx === 0 || isConfirmedBooking ? 'bg-white' : 'bg-orange-300'}`} />
+                                      <div className={`w-2 h-2 rounded-full ${idx === 0 || isConfirmedBooking || isPendingBooking ? 'bg-white' : 'bg-orange-300'}`} />
                                     </div>
                                   </div>
 
@@ -877,8 +966,8 @@ function App() {
                                       <div
                                         className="flex-1 mb-2.5 rounded-xl border overflow-hidden shadow-2xs"
                                         style={{
-                                          background: isConfirmedBooking ? '#F6FEF9' : '#FFFBF6',
-                                          borderColor: isConfirmedBooking ? '#A7F3D0' : '#F0D9BE',
+                                          background: isConfirmedBooking ? '#F6FEF9' : isPendingBooking ? '#FFF8F1' : '#FFFBF6',
+                                          borderColor: isConfirmedBooking ? '#A7F3D0' : isPendingBooking ? '#FDBA74' : '#F0D9BE',
                                         }}
                                       >
                                         <div className="px-3.5 pt-3 pb-2.5">
@@ -913,6 +1002,11 @@ function App() {
                                                   {isConfirmedBooking && (!tag || !/已訂位|已購票|已訂/.test(tag)) && (
                                                     <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
                                                       ✓ 已確認
+                                                    </span>
+                                                  )}
+                                                  {isPendingBooking && (
+                                                    <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 border border-orange-300">
+                                                      ⏳ 待訂
                                                     </span>
                                                   )}
                                                   <span className="text-base leading-none">{activityEmoji}</span>
@@ -1308,9 +1402,9 @@ function App() {
                           <div>
                             <h3 className="text-sm font-black text-amber-950 flex flex-wrap items-center gap-2">
                               全程訂位總表・實用指南 ＆ 海外緊急求助 📋
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">含訂位編號與取消期限</span>
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">已確認 vs 待訂一覽</span>
                             </h3>
-                            <p className="text-xs text-stone-500 mt-0.5">快速查看 7 天訂位確認碼、免費取消截止日、5 人搭車規範、7 歲 ICOCA 與駐日急難電話</p>
+                            <p className="text-xs text-stone-500 mt-0.5">快速查看 7 天訂位狀態、免費取消截止日、5 人搭車規範、7 歲 ICOCA 與駐日急難電話</p>
                           </div>
                         </div>
                         <span className="text-xs font-bold px-3 py-1.5 rounded-xl border transition-all text-amber-800 bg-amber-50 border-amber-200 shrink-0 ml-2">
@@ -1325,24 +1419,26 @@ function App() {
                             <div className="flex items-center justify-between gap-2 flex-wrap">
                               <div className="flex items-center gap-2 text-emerald-800 font-black text-xs sm:text-sm">
                                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                                全程已訂位 ＆ 取消／待辦期限總表
+                                全程已訂位 ＆ 待訂／取消期限總表
                               </div>
-                              <span className="text-[11px] font-semibold text-stone-500">4 大 1 小（2 位吃牛・3 位不吃牛）</span>
+                              <span className="text-[11px] font-semibold text-stone-500">🟢 已確認 ｜ 🟠 待訂・待開搶（編號請查個人信箱）</span>
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                               {BOOKING_CHECKLIST.map((b, bIdx) => (
                                 <div
                                   key={bIdx}
-                                  className="rounded-xl p-2.5 border bg-stone-50/70 border-stone-200/80 space-y-1"
+                                  className={`rounded-xl p-2.5 border space-y-1 ${
+                                    b.tone === 'emerald'
+                                      ? 'bg-emerald-50/35 border-emerald-200/70'
+                                      : 'bg-orange-50/45 border-orange-200/80'
+                                  }`}
                                 >
                                   <div className="flex items-center justify-between gap-1.5">
                                     <span className="text-[11px] font-black text-stone-500">{b.day}</span>
                                     <span className={`text-[10px] font-black px-2 py-0.5 rounded-full border ${
                                       b.tone === 'emerald'
-                                        ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                                        : b.tone === 'amber'
-                                        ? 'bg-amber-100 text-amber-800 border-amber-200'
-                                        : 'bg-rose-100 text-rose-800 border-rose-200'
+                                        ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                                        : 'bg-orange-100 text-orange-800 border-orange-300'
                                     }`}>
                                       {b.status}
                                     </span>
@@ -1415,6 +1511,17 @@ function App() {
                               ① 熱門景點早上去（勝尾寺 9點、泡麵館 9點半開館人最少）
                               ② 需預約景點提前全網購（海遊館、樂高、teamLab 全 QR Code 零排隊）
                               ③ 不為塞景點而塞，以 7 歲小朋友體力與睡眠為核心，輕鬆從容才能享受旅行！
+                            </div>
+                          </div>
+
+                          {/* Offline / Field Tip */}
+                          <div className="p-3.5 rounded-xl border flex items-center gap-3 bg-sky-50/70 border-sky-200">
+                            <div className="w-8 h-8 rounded-lg bg-sky-100 flex items-center justify-center shrink-0 text-sky-700 font-bold text-sm">
+                              📱
+                            </div>
+                            <div className="text-xs text-stone-700 leading-relaxed">
+                              <strong>現場離線小撇步：</strong>
+                              出發前先用手機開過本網站的 Day 1–7 並「加入主畫面」保留快取（2027/1/31–2/6 期間開啟會自動跳到當天行程！），同時把個人信箱內的餐廳訂位確認碼、teamLab／海遊館 QR Code 截圖存進手機相簿，地鐵無訊號也能秒出示。
                             </div>
                           </div>
                         </div>
@@ -1988,7 +2095,7 @@ function App() {
                           </span>
                         </div>
                         <p className="text-stone-300 leading-relaxed">
-                          <strong>【Day 5 順遊策略】</strong>：從池田泡麵博物館搭阪急到梅田，依序<strong>「① 12:30 美々卯 LUCUA 10F（已訂位 3FXK6W）＋ LUCUA 1100 逛街」➔「② 阪急 3F The Row ＆ B2 ÉCHIRÉ（情人節展期 B1/B2 限時 30 分）」➔「③ ROUND1 梅田店夾娃娃（17:15 準時撤退）」</strong>，17:20 回飯店放貨休息再吃 18:30 しゃぶ亭！
+                          <strong>【Day 5 順遊策略】</strong>：從池田泡麵博物館搭阪急到梅田，依序<strong>「① 12:30 美々卯 LUCUA 10F（已訂位）＋ LUCUA 1100 逛街」➔「② 阪急 3F The Row ＆ B2 ÉCHIRÉ（情人節展期 B1/B2 限時 30 分）」➔「③ ROUND1 梅田店夾娃娃（17:15 準時撤退）」</strong>，17:20 回飯店放貨休息再吃 18:30 しゃぶ亭！
                         </p>
                       </div>
 
@@ -1999,7 +2106,7 @@ function App() {
                             time: '12:30 - 15:00',
                             title: '美々卯 LUCUA 10F（已訂位）➔ LUCUA 1100 ＆ LUCUA osaka',
                             transit: '🚆 阪急池田站搭急行約 20 分直達大阪梅田站，連通道直達 LUCUA',
-                            desc: '【午餐已訂位 3FXK6W＋日牌大本營】12:30 先在 10F 美々卯吃にぎわい定食，餐後順逛 7F FREAK\'S STORE（NAUTICA JP）、6F THE NORTH FACE+ 紫標（Purple Label）、3F BEAMS，9F 蔦屋書店有星巴克可讓長輩歇腳。',
+                            desc: '【午餐已訂位＋日牌大本營】12:30 先在 10F 美々卯吃にぎわい定食，餐後順逛 7F FREAK\'S STORE（NAUTICA JP）、6F THE NORTH FACE+ 紫標（Purple Label）、3F BEAMS，9F 蔦屋書店有星巴克可讓長輩歇腳。',
                             tags: ['美々卯 10F (已訂位)', 'TNF 紫標 (6F)', 'FREAK\'S STORE (7F)', 'BEAMS (3F)', '蔦屋書店 (9F)'],
                             maps: 'https://www.google.com/maps/search/?api=1&query=LUCUA+osaka',
                           },
@@ -2101,8 +2208,8 @@ function App() {
                             time: '13:40 - 14:15',
                             title: 'NANGA SHOP KYOTO（Day 2 方案 B 快閃 30 分）',
                             transit: '🚶 阪急烏丸站步行 5 分鐘（京都市中京区瀬戸屋町471 1F）',
-                            desc: '【Day2 方案 B 全員快閃】11:00-19:00、週三休。台灣先選好型號尺寸，上限 30 分鐘含退稅、14:15 準時撤離叫計程車（5 人需 2 台或 GO 大型車）直奔 teamLab 鎖免費置物櫃。',
-                            tags: ['NANGA 京都', '快閃上限 30 分', '14:15 撤離'],
+                            desc: '【Day2 方案 B 彈性銜接】11:00-19:00、週三休。台灣先選好型號尺寸，14:15 離開優先回飯店放貨休息（14:45 步行出發 teamLab）；若 14:30 後才離開烏丸再搭計程車（5 人需 2 台或 GO 大型車）直奔 teamLab 鎖免費置物櫃。',
+                            tags: ['NANGA 京都', '快閃上限 30 分', '14:15 彈性回飯店'],
                             maps: 'https://www.google.com/maps/search/?api=1&query=NANGA+SHOP+KYOTO',
                           },
                           {
