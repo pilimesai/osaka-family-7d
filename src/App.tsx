@@ -123,11 +123,11 @@ const ACTIVITY_PHOTOS: ActivityPhotoEntry[] = [
     keywords: ['渡月橋地標', '渡月橋'],
     photos: ['images/activities/arashiyama_togetsukyo.jpg'],
   },
-  // ══ 15. SOU・SOU 京都總部聚落（全球唯一SOU・SOU村・十數分趾鞋・超萌童裝）══
+  // ══ 15. NANGA SHOP KYOTO（Day2 排程）══
   {
     category: 'landmark',
-    keywords: ['SOU・SOU', 'SOUSOU', 'わらべぎ', '分趾鞋'],
-    photos: ['images/activities/sou_sou_kyoto.jpg'],
+    keywords: ['NANGA SHOP KYOTO', 'NANGA 京都'],
+    photos: ['images/activities/shinkyogoku_street.jpg'],
   },
   // ══ 16. 新京極・寺町通商店街（京都傳統風情拱頂購物街）══════════════════
   {
@@ -331,7 +331,7 @@ const ACTIVITY_MAP_RULES: ActivityMapItem[] = [
   { keywords: ['竹林之道', '竹林小徑', '竹林'], name: '嵐山竹林小徑', url: 'https://maps.google.com/?q=Arashiyama+Bamboo+Grove' },
   { keywords: ['嵯峨嵐山站', '嵯峨嵐山', '嵯峨野線'], name: 'JR 嵯峨嵐山站', url: 'https://maps.google.com/?q=Saga-Arashiyama+Station' },
   { keywords: ['HUMAN MADE 1928', 'HUMAN MADE', 'Blue Bottle'], name: 'HUMAN MADE 1928', url: 'https://maps.google.com/?q=HUMAN+MADE+1928+Kyoto' },
-  { keywords: ['SOU・SOU', 'SOU SOU', 'わらべぎ'], name: 'SOU・SOU 京都總部', url: 'https://maps.google.com/?q=SOU+SOU+Kyoto' },
+  { keywords: ['NANGA SHOP KYOTO', 'NANGA 京都'], name: 'NANGA SHOP KYOTO', url: 'https://maps.google.com/?q=NANGA+SHOP+KYOTO' },
   { keywords: ['BAPEXCLUSIVE', 'BAPE'], name: 'BAPEXCLUSIVE 京都', url: 'https://maps.google.com/?q=BAPEXCLUSIVE+Kyoto' },
   { keywords: ['teamLab', 'Biovortex'], name: 'teamLab Biovortex', url: 'https://maps.google.com/?q=teamLab+Biovortex+Kyoto' },
   { keywords: ['名代炸豬排', 'Katsukura', 'Porta'], name: '名代炸豬排 (Porta)', url: 'https://maps.google.com/?q=Katsukura+Kyoto+Porta' },
@@ -1515,9 +1515,9 @@ function App() {
                     {[
                       {
                         id: 'osaka_loop',
-                        title: '🚩 路線 1：大阪 NANGA ＆ HUMAN MADE 潮流線',
-                        subtitle: 'FREAK\'S STORE・SORA (NANGA)・堀江・PARCO',
-                        badge: 'Day 4 首選・精準不繞路',
+                        title: '🚩 路線 1：Day4 心齋橋 PARCO 輕鬆逛',
+                        subtitle: '只逛 PARCO：HUMAN MADE・BEAMS（NANGA 改 Day2 京都）',
+                        badge: 'Day 4 排程・15:30-17:30',
                         color: 'from-rose-500 to-pink-600',
                       },
                       {
@@ -1559,139 +1559,31 @@ function App() {
                       {/* Summary Banner */}
                       <div className="bg-rose-950/50 rounded-2xl p-4 border border-rose-500/30 text-xs space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2 text-rose-200">
-                          <span className="font-bold text-rose-300 text-sm">⏱️ 建議時段：13:00 - 20:15（逛街約 4 小時 ＋ 晚餐 2 小時）</span>
-                          <span className="font-bold text-emerald-400">🚶 全程步行總計僅約 16 分鐘（順向閉環・零折返）</span>
+                          <span className="font-bold text-rose-300 text-sm">⏱️ Day4 時段：15:30 - 17:30 只逛 PARCO，17:30 回飯店休息，19:00 晚餐</span>
+                          <span className="font-bold text-emerald-400">🚶 飯店步行約 3 分鐘到 PARCO</span>
                           <span className="bg-rose-500/20 text-rose-300 px-2.5 py-0.5 rounded-md border border-rose-500/30 font-bold">
                             🏨 傍晚回飯店卸貨再出門吃晚餐
                           </span>
                         </div>
                         <p className="text-stone-300 leading-relaxed">
-                          <strong>【精準聚焦省時策略】</strong>：早上前往箕面勝尾寺祈福，中午吃飽回心齋橋！下午 13:00 順向展開：<strong>FREAK'S STORE（NAUTICA JP 寬鬆 City Boy）➔ SORA 堀江店（找 NANGA 聯名羽絨/Patagonia）➔ Carhartt WIP（日本限定工裝）➔ NANGA SHOP OSAKA 旗艦店（全系列羽絨服）➔ 心齋橋 PARCO（1F HUMAN MADE ➔ 2F BEAMS）➔ 17:30 回飯店卸貨 ➔ 18:15 道頓堀跑跑人吃晚餐！</strong>
+                          <strong>【Day4 輕鬆逛】</strong>：NANGA 大阪旗艦週三公休，NANGA 已改 Day2 京都店買；Day4 下午只逛<strong>心齋橋 PARCO（1F HUMAN MADE 10:00-20:00 ➔ 2F BEAMS）15:30-17:30，17:30 回飯店休息，19:00 長次郎晚餐（待訂）。SORA 堀江留作備案。</strong>
                         </p>
                       </div>
 
                       {/* Sequential Step by Step Navigation */}
                       <div className="space-y-4">
-                        {/* Zone 1: Minamisemba */}
-                        <div className="space-y-2.5">
-                          <div className="flex items-center gap-2 text-xs font-black text-indigo-400 uppercase tracking-wider bg-indigo-500/10 px-3 py-1.5 rounded-xl border border-indigo-500/20">
-                            <span>🏢 第 1 區塊：南船場・City Boy 寬鬆美式工裝（往北順行）</span>
-                          </div>
-
-                          {[
-                            {
-                              step: '地點 ①',
-                              time: '13:00 - 13:45',
-                              title: 'FREAK\'S STORE 大阪・心齋橋店',
-                              transit: '🚶 從法拉格飯店步行 3 分鐘（南船場 3 丁目）',
-                              desc: '【City Boy 寬鬆必買・台灣專櫃 5 折】長谷川昭雄監修 NAUTICA JP 重磅衛衣、牛津襯衫與工裝寬褲在日本入手極划算，版型挺拔小個子穿也超好看！',
-                              tags: ['NAUTICA JP', 'FREAK\'S STORE', 'City Boy', '美式工裝'],
-                              maps: 'https://www.google.com/maps/search/?api=1&query=FREAK%27S+STORE+Shinsaibashi',
-                            },
-                          ].map((s, idx) => (
-                            <div key={idx} className="bg-white/5 hover:bg-white/[0.08] p-3.5 sm:p-4 rounded-2xl border border-white/10 flex gap-3 items-start transition-all">
-                              <div className="w-16 text-center py-1 rounded-xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white font-black text-xs shrink-0 mt-0.5 shadow-md">
-                                {s.step}
-                              </div>
-                              <div className="flex-1 space-y-1.5 min-w-0">
-                                <div className="flex flex-wrap items-center justify-between gap-1.5">
-                                  <span className="text-amber-300 font-bold text-xs">{s.time}</span>
-                                  <span className="text-stone-400 text-[11px] font-medium">{s.transit}</span>
-                                </div>
-                                <h4 className="text-sm font-black text-white leading-tight">{s.title}</h4>
-                                <p className="text-xs text-stone-300 leading-relaxed">{s.desc}</p>
-                                <div className="flex items-center justify-between gap-2 flex-wrap pt-1">
-                                  <div className="flex items-center gap-1.5 flex-wrap">
-                                    {s.tags.map((tg, tIdx) => (
-                                      <span key={tIdx} className="bg-stone-800 text-stone-300 text-[10px] font-semibold px-2 py-0.5 rounded-md border border-white/10">
-                                        {tg}
-                                      </span>
-                                    ))}
-                                  </div>
-                                  <a href={s.maps} target="_blank" rel="noopener noreferrer" className="text-[11px] text-indigo-400 hover:text-indigo-300 font-bold flex items-center gap-1 shrink-0">
-                                    <MapPin className="w-3 h-3" /> 導航
-                                  </a>
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-
-                        {/* Zone 2: Horie Orange Street */}
-                        <div className="space-y-2.5">
-                          <div className="flex items-center gap-2 text-xs font-black text-amber-400 uppercase tracking-wider bg-amber-500/10 px-3 py-1.5 rounded-xl border border-amber-500/20">
-                            <span>🍊 第 2 區塊：堀江橘子街・NANGA 戶外羽絨尋寶（向西順行）</span>
-                          </div>
-
-                          {[
-                            {
-                              step: '地點 ②',
-                              time: '13:45 - 14:25',
-                              title: 'SORA 堀江店（戶外潮流選物・找 NANGA / Patagonia）',
-                              transit: '🚶 沿長堀通往西步行 6 分鐘直達橘子街口 SORA',
-                              desc: '【找 NANGA 必逛神店】專門引進 NANGA 聯名羽絨外套、保暖背心與機能露營服飾，還有齊全的 Patagonia 與 Gramicci，戶外山系潮流必巡！',
-                              tags: ['NANGA (羽絨服)', 'Patagonia', 'Gramicci', 'Mountain Research'],
-                              maps: 'https://www.google.com/maps/search/?api=1&query=SORA+Horie+Osaka',
-                            },
-                            {
-                              step: '地點 ③',
-                              time: '14:25 - 15:00',
-                              title: 'Carhartt WIP Osaka（日本限定工裝大本營）',
-                              transit: '🚶 從 SORA 往西步行 3~5 分鐘（橘子街同一條路）',
-                              desc: '【百年工裝的街頭進化】Carhartt WIP 日本限定帆布工裝外套、牛仔褲與配件！台灣買不到的限定配色，堀江直接一站購足，順路完全不繞路！',
-                              tags: ['Carhartt WIP', '日本限定款', '帆布工裝外套', '工裝牛仔'],
-                              maps: 'https://www.google.com/maps/search/?api=1&query=Carhartt+WIP+Osaka',
-                            },
-                            {
-                              step: '地點 ④',
-                              time: '15:00 - 16:00',
-                              title: 'NANGA SHOP OSAKA（官方直營旗艦店）',
-                              transit: '🚶 沿橘子街往西繼續直走 3 分鐘',
-                              desc: '【NANGA 最齊全官方殿堂】全日本最權威的羽絨直營店！招牌 AURORA-TEX 白金防水透氣羽絨外套、TAKIBI 難燃外套、隨身配件尺寸顏色最齊，在日本買退稅超划算！',
-                              tags: ['NANGA 直營旗艦', 'AURORA DOWN', 'TAKIBI', '極致保暖'],
-                              maps: 'https://www.google.com/maps/search/?api=1&query=NANGA+SHOP+OSAKA',
-                            },
-                          ].map((s, idx) => (
-                            <div key={idx} className="bg-white/5 hover:bg-white/[0.08] p-3.5 sm:p-4 rounded-2xl border border-white/10 flex gap-3 items-start transition-all">
-                              <div className="w-16 text-center py-1 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 text-stone-950 font-black text-xs shrink-0 mt-0.5 shadow-md">
-                                {s.step}
-                              </div>
-                              <div className="flex-1 space-y-1.5 min-w-0">
-                                <div className="flex flex-wrap items-center justify-between gap-1.5">
-                                  <span className="text-amber-300 font-bold text-xs">{s.time}</span>
-                                  <span className="text-stone-400 text-[11px] font-medium">{s.transit}</span>
-                                </div>
-                                <h4 className="text-sm font-black text-white leading-tight">{s.title}</h4>
-                                <p className="text-xs text-stone-300 leading-relaxed">{s.desc}</p>
-                                <div className="flex items-center justify-between gap-2 flex-wrap pt-1">
-                                  <div className="flex items-center gap-1.5 flex-wrap">
-                                    {s.tags.map((tg, tIdx) => (
-                                      <span key={tIdx} className="bg-stone-800 text-stone-300 text-[10px] font-semibold px-2 py-0.5 rounded-md border border-white/10">
-                                        {tg}
-                                      </span>
-                                    ))}
-                                  </div>
-                                  <a href={s.maps} target="_blank" rel="noopener noreferrer" className="text-[11px] text-amber-400 hover:text-amber-300 font-bold flex items-center gap-1 shrink-0">
-                                    <MapPin className="w-3 h-3" /> 導航
-                                  </a>
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-
                         {/* Zone 3: Shinsaibashi PARCO */}
                         <div className="space-y-2.5">
                           <div className="flex items-center gap-2 text-xs font-black text-rose-400 uppercase tracking-wider bg-rose-500/10 px-3 py-1.5 rounded-xl border border-rose-500/20">
-                            <span>🏢 第 3 區塊：心齋橋 PARCO・HUMAN MADE ＆ BEAMS（向東順行）</span>
+                            <span>🏢 心齋橋 PARCO・HUMAN MADE ＆ BEAMS（Day4 只逛這裡）</span>
                           </div>
 
                           {[
                             {
-                              step: '地點 ⑤',
-                              time: '16:15 - 17:15',
+                              step: 'PARCO',
+                              time: '15:30 - 17:30',
                               title: '心齋橋 PARCO（1F HUMAN MADE ➔ 2F BEAMS）',
-                              transit: '🚶 從橘子街沿長堀通往東漫步 6 分鐘直達心齋橋 PARCO',
+                              transit: '🚶 從法拉格飯店步行約 3 分鐘',
                               desc: '【直衝兩大日潮核心】1F HUMAN MADE 挑選心齋橋限定款動物 T 恤與經典愛心配件 ➔ 2F BEAMS 挑選 BEAMS PLUS 經典紳士工裝與 SSZ 街頭系列！',
                               tags: ['HUMAN MADE (限定款)', 'BEAMS PLUS', 'NIGO 主理', '日潮經典'],
                               maps: 'https://www.google.com/maps/search/?api=1&query=Shinsaibashi+PARCO',
@@ -1728,26 +1620,26 @@ function App() {
                         {/* Zone 4: Hotel Drop & Dotonbori Dinner */}
                         <div className="space-y-2.5">
                           <div className="flex items-center gap-2 text-xs font-black text-emerald-400 uppercase tracking-wider bg-emerald-500/10 px-3 py-1.5 rounded-xl border border-emerald-500/20">
-                            <span>🌙 第 4 區塊：回飯店卸貨 ＋ 道頓堀夜景晚餐（向南漫步）</span>
+                            <span>🌙 回飯店休息 ＋ 19:00 晚餐</span>
                           </div>
 
                           {[
                             {
-                              step: '地點 ⑥',
-                              time: '17:30 - 18:15',
+                              step: '休息',
+                              time: '17:30 - 19:00',
                               title: '心齋橋法拉格飯店（卸貨・戰利品全放回房小歇）',
                               transit: '🚶 從 PARCO 出門步行 3 分鐘回飯店',
-                              desc: '【全身無負擔】將下午買的所有 NANGA 羽絨服、HUMAN MADE 戰利品全部放回房間，換上輕便休閒鞋，全家洗手喝水，輕鬆出門吃晚餐！',
+                              desc: '【全身無負擔】將 PARCO 戰利品放回房間，休息到晚餐，換上輕便休閒鞋，全家洗手喝水，輕鬆出門吃晚餐！',
                               tags: ['房間卸貨', 'Lounge 休憩', '不帶重物逛街'],
                               maps: 'https://www.google.com/maps/search/?api=1&query=HOTEL+THE+FLAG+Shinsaibashi',
                             },
                             {
-                              step: '地點 ⑦',
-                              time: '18:15 - 20:15',
-                              title: '道頓堀固力果跑跑人 ＋ 不吃牛美食晚餐',
+                              step: '晚餐',
+                              time: '19:00 - 20:30',
+                              title: 'にぎり長次郎 法善寺店晚餐（待訂 19:00）',
                               transit: '🚶 飯店往南漫步 6 分鐘直達道頓堀',
-                              desc: '【經典大阪夜景】輕裝拍固力果跑跑人招牌與巨型立體螃蟹，享用串かつだるま小火車炸串或道頓堀今井豆皮烏龍麵，結束充實完美的一天！',
-                              tags: ['固力果跑跑人', '串かつだるま', '道頓堀今井烏龍麵'],
+                              desc: '【經典大阪夜景】輕裝拍固力果跑跑人招牌與巨型立體螃蟹，享用長次郎迴轉壽司，餐後拍法善寺與道頓堀夜景，結束充實完美的一天！',
+                              tags: ['長次郎', '法善寺', '道頓堀夜景'],
                               maps: 'https://www.google.com/maps/search/?api=1&query=Dotonbori+Glico+Sign',
                             },
                           ].map((s, idx) => (
@@ -1868,7 +1760,7 @@ function App() {
                           </span>
                         </div>
                         <p className="text-stone-300 leading-relaxed">
-                          <strong>【核心省時策略】</strong>：由北向南一條直線！從<strong>「地點 ① 烏丸御池新風館」➔「地點 ② 三條通 HUMAN MADE 藍瓶」➔「地點 ③ TNF STANDARD 紫標神褲」➔「地點 ④ 新京極 SOU・SOU 村」➔「地點 ⑤ 河原町 KAPITAL」➔「地點 ⑥ 寺町通 LOFTMAN 蝴蝶褲」</strong>，一路順逛到底，零回頭路！
+                          <strong>【核心省時策略】</strong>：由北向南一條直線！從<strong>「地點 ① 烏丸御池新風館」➔「地點 ② 三條通 HUMAN MADE 藍瓶」➔「地點 ③ TNF STANDARD 紫標神褲」➔「地點 ④ NANGA SHOP KYOTO（Day2 排程）」➔「地點 ⑤ 河原町 KAPITAL」➔「地點 ⑥ 寺町通 LOFTMAN 蝴蝶褲」</strong>，一路順逛到底，零回頭路！
                         </p>
                       </div>
 
@@ -1904,11 +1796,11 @@ function App() {
                           {
                             step: '地點 ④',
                             time: '16:50 - 17:35',
-                            title: 'SOU・SOU 京都總部聚落（全球唯一 SOU・SOU 村）',
-                            transit: '🚶 往南漫步 4 分鐘進入新京極通巷內',
-                            desc: '【京都國寶級和風大本營】整條小巷都是 SOU・SOU 各主題館！招牌彩色數字分趾鞋、十數口金包、超萌童裝わらべぎ與日系生活雜貨，全家必逛！',
-                            tags: ['SOU・SOU 總部', '數字分趾鞋', '超萌童裝 (わらべぎ)', '口金包/雜貨'],
-                            maps: 'https://www.google.com/maps/search/?api=1&query=SOU+SOU+Kyoto+Main+Shop',
+                            title: 'NANGA SHOP KYOTO（京都直營店）',
+                            transit: '🚶 阪急烏丸站步行 5 分鐘（京都市中京区瀬戸屋町471 1F）',
+                            desc: '【Day2 買 NANGA】11:00-19:00、週三休，Day2 週一 13:35-14:15 逛約 40 分鐘，AURORA 羽絨與 TAKIBI 系列一次看齊。',
+                            tags: ['NANGA 京都', 'AURORA DOWN', 'TAKIBI'],
+                            maps: 'https://www.google.com/maps/search/?api=1&query=NANGA+SHOP+KYOTO',
                           },
                           {
                             step: '地點 ⑤',
