@@ -24,11 +24,11 @@ const TAG_COLORS: Record<string, { bg: string; text: string; border: string }> =
   rose: { bg: 'bg-rose-50', text: 'text-rose-700', border: 'border-rose-200' },
 };
 
-const DAY_EMOJIS = ['🚄', '⛩️', '🌊', '🛍️', '⛷️', '🐋', '✈️'];
+const DAY_EMOJIS = ['🚐', '🎋', '🌊', '🛍️', '🍜', '🐋', '✈️'];
 
 // ─── Activity Photo Mapping ─────────────────────────────────────────────────
 // Pure-transport, directions, drop-off/pick-up, walking steps, or logistics lines → NEVER show activity photos
-const SKIP_PHOTO_RE = /(【(?:上車地點|下車地點|乘車地點|集合地點|步驟|路線|最省力交通)】|步驟[①②③④⑤12345]|出大樓後|出蟹道樂大門|^🚌|^🚶|^━━━|接駁巴士|前往集合地點|步行前往|辦理退房|退房寄放行李|返回飯店取行李|打理行李|(?:回|返回).*?(?:飯店|Lounge|休息|放戰利品|打包)|(?:^|\s)(?:搭乘|換乘|轉乘)(?:地鐵|電車|JR|南海|阪急|特急|中央線|御堂筋|公車|巴士|專車))/;
+const SKIP_PHOTO_RE = /(【(?:上車地點|下車地點|乘車地點|集合地點|步驟|路線|最省力交通|直奔)】|步驟[①②③④⑤12345]|出大樓後|出蟹道樂大門|^🚌|^🚶|^🚐|^✈️|^━━━|接駁巴士|前往集合地點|步行前往|辦理退房|退房寄放行李|返回飯店取行李|打理行李|搭阪急嵐山站|直奔 teamLab|(?:回|返回).*?(?:飯店|Lounge|休息|放戰利品|打包)|(?:^|\s)(?:搭乘|換乘|轉乘)(?:地鐵|電車|JR|南海|阪急|特急|中央線|御堂筋|公車|巴士|專車))/;
 
 interface ActivityPhotoEntry {
   category: 'food' | 'landmark' | 'hotel' | 'transport';
@@ -39,10 +39,10 @@ interface ActivityPhotoEntry {
 // ─── Verified, Authentic Local Photos for Osaka-Kyoto-Kobe 7-Day Itinerary ───
 // All photos are verified local assets in public/images/, 100% matched to their actual venues.
 const ACTIVITY_PHOTOS: ActivityPhotoEntry[] = [
-  // ══ 1. 道頓堀 綜合燒肉 あぶりや（國產牛・黑豚五花・阿波尾雞・海鮮蔬菜・無煙燒肉）════
+  // ══ 1. 道頓堀 綜合燒肉（焼肉力丸・あぶりや・國產牛・豬雞海鮮）════════════
   {
     category: 'food',
-    keywords: ['あぶりや', 'Aburiya', '綜合燒肉', '国産牛焼肉', '燒肉'],
+    keywords: ['焼肉力丸', '力丸', 'あぶりや', 'Aburiya', '綜合燒肉', '国産牛焼肉', '燒肉'],
     photos: ['images/activities/aburiya_yakiniku.jpg'],
   },
   // ══ 1b. 道頓堀 蟹道樂（松葉蟹全蟹料理・巨大機械紅螃蟹）══════════════════
@@ -255,10 +255,10 @@ const ACTIVITY_PHOTOS: ActivityPhotoEntry[] = [
     keywords: ['心齋橋法拉格飯店', '法拉格飯店', 'Hotel The Flag', '法拉格'],
     photos: ['images/hotels/flag_shinsaibashi_entrance.jpg'],
   },
-  // ══ 17. 關西機場抵達（KIX 第二航廈）═══════════════════════════════════
+  // ══ 17. 關西機場第一航廈登機（KIX T1）═══════════════════════════════════
   {
     category: 'transport',
-    keywords: ['班機抵達', '第二航廈', '關西機場第二航廈', '登機手續'],
+    keywords: ['登機手續', '第一航廈', 'KIX T1'],
     photos: ['images/guide/kix_t1_arrival.jpg'],
   },
 ];
@@ -267,19 +267,20 @@ const ACTIVITY_PHOTOS: ActivityPhotoEntry[] = [
  * Returns curated, authentic verified photo URLs for a given activity content string.
  * Skips pure-transport and drop-off/boarding lines to prevent duplicate photo cards.
  */
-function getActivityPhotos(content: string, tag?: string): string[] {
-  if (tag && tag.includes('步驟')) return [];
-  if (SKIP_PHOTO_RE.test(content)) return [];
+function getActivityPhotos(content: string, tag?: string | null): string[] {
+  if (tag && (tag.includes('步驟') || tag.includes('上車') || tag.includes('下車') || tag.includes('直奔') || tag.includes('離開'))) return [];
+  const rawCombined = (tag ? `【${tag}】` : '') + content;
+  if (SKIP_PHOTO_RE.test(rawCombined)) return [];
+
+  const primaryText = ((tag ? tag + ' ' : '') + content).split(/備案|⚠️/)[0];
 
   for (const entry of ACTIVITY_PHOTOS) {
-    if (entry.keywords.some(kw => content.includes(kw))) {
+    if (entry.keywords.some(kw => primaryText.includes(kw))) {
       return entry.photos;
     }
   }
   return [];
 }
-
-
 
 interface ActivityMapItem {
   keywords: string[];
@@ -289,6 +290,15 @@ interface ActivityMapItem {
 
 const ACTIVITY_MAP_RULES: ActivityMapItem[] = [
   // --- Exact Specific Attractions & Restaurants First ---
+  { keywords: ['焼肉力丸', '力丸'], name: '焼肉力丸 心齋橋店', url: 'https://maps.google.com/?q=Yakiniku+Rikimaru+Shinsaibashi' },
+  { keywords: ['あぶりや', 'Aburiya'], name: 'あぶりや 道頓堀御堂筋店', url: 'https://maps.google.com/?q=Aburiya+Dotonbori' },
+  { keywords: ['串かつだるま', '串かつ だるま', 'だるま', '串かつ'], name: '元祖串かつ だるま 心齋橋', url: 'https://maps.google.com/?q=Kushikatsu+Daruma+Shinsaibashi' },
+  { keywords: ['美々卯', '美美卯'], name: '美々卯 梅田LUCUA店', url: 'https://maps.google.com/?q=Mimiu+LUCUA+Osaka' },
+  { keywords: ['心斎橋ミツヤ', 'ミツヤ'], name: '心斎橋ミツヤ 心齋橋本店', url: 'https://maps.google.com/?q=Shinsaibashi+Mitsuya+Honten' },
+  { keywords: ['北極星', '蛋包飯'], name: '北極星蛋包飯 心齋橋', url: 'https://maps.google.com/?q=Hokkyokusei+Shinsaibashi' },
+  { keywords: ['難波八阪神社', '八阪神社', '獅子殿'], name: '難波八阪神社', url: 'https://maps.google.com/?q=Namba+Yasaka+Shrine' },
+  { keywords: ['りくろー', '老爺爺', '起司蛋糕'], name: 'りくろーおじさんの店 難波本店', url: 'https://maps.google.com/?q=Rikuro+Ojisan+Namba+Main+Store' },
+
   { keywords: ['天保山大摩天輪', '天保山摩天輪'], name: '天保山大摩天輪', url: 'https://maps.google.com/?q=Tempozan+Giant+Ferris+Wheel' },
   { keywords: ['樂高樂園', '樂高', 'LEGOLAND'], name: '大阪樂高樂園', url: 'https://maps.google.com/?q=Legoland+Discovery+Center+Osaka' },
   { keywords: ['海遊館', 'Kaiyukan'], name: '大阪海遊館', url: 'https://maps.google.com/?q=Osaka+Aquarium+Kaiyukan' },
@@ -299,7 +309,8 @@ const ACTIVITY_MAP_RULES: ActivityMapItem[] = [
   { keywords: ['吾妻', 'ささめうどん', '吾妻（Azuma）'], name: '手打うどん 吾妻', url: 'https://maps.google.com/?q=Azuma+Udon+Ikeda' },
   { keywords: ['池田站', '阪急池田'], name: '阪急池田站', url: 'https://maps.google.com/?q=Ikeda+Station+Osaka' },
   { keywords: ['LUCUA 1100', 'LUCUA'], name: 'LUCUA 1100', url: 'https://maps.google.com/?q=LUCUA+osaka' },
-  { keywords: ['阪急百貨 梅田', '阪急百貨'], name: '阪急百貨 梅田總店', url: 'https://maps.google.com/?q=Hankyu+Umeda+Main+Store' },
+  { keywords: ['阪急百貨 梅田', '阪急百貨', '阪急梅田', 'ÉCHIRÉ'], name: '阪急百貨 梅田總店', url: 'https://maps.google.com/?q=Hankyu+Umeda+Main+Store' },
+  { keywords: ['ROUND1', 'ラウンドワン', '夾娃娃'], name: 'ROUND1 梅田店', url: 'https://maps.google.com/?q=ROUND1+Umeda+Osaka' },
   { keywords: ['HEP FIVE', '紅色摩天輪'], name: 'HEP FIVE 摩天輪', url: 'https://maps.google.com/?q=HEP+FIVE+Ferris+Wheel' },
   { keywords: ['しゃぶ亭'], name: 'しゃぶ亭 心齋橋本店', url: 'https://maps.google.com/?q=Shabutei+Shinsaibashi' },
   { keywords: ['KITTE', 'つかだ'], name: 'KITTE 大阪', url: 'https://maps.google.com/?q=KITTE+Osaka' },
@@ -309,25 +320,25 @@ const ACTIVITY_MAP_RULES: ActivityMapItem[] = [
   { keywords: ['塩そば 時空', '時空 OSAKA', '時空拉麵', '塩そば'], name: '塩そば 時空 OSAKA', url: 'https://maps.google.com/?q=Shio+Soba+Jiku+OSAKA' },
   { keywords: ['にぎり長次郎', '長次郎', 'CHOJIRO'], name: 'にぎり長次郎 法善寺店', url: 'https://maps.google.com/?q=Nigiri+Chojiro+Hozenji' },
   { keywords: ['心齋橋 PARCO', 'PARCO'], name: '心齋橋 PARCO', url: 'https://maps.google.com/?q=Shinsaibashi+PARCO' },
+  { keywords: ['大丸心齋橋', '大丸'], name: '大丸心齋橋店', url: 'https://maps.google.com/?q=Daimaru+Shinsaibashi' },
   { keywords: ['NANGA SHOP OSAKA', 'NANGA 旗艦店', 'NANGA 日本官方'], name: 'NANGA 大阪旗艦店', url: 'https://maps.google.com/?q=NANGA+SHOP+OSAKA' },
   { keywords: ['Carhartt WIP Osaka', 'Carhartt WIP 大阪'], name: 'Carhartt WIP 大阪', url: 'https://maps.google.com/?q=Carhartt+WIP+Store+Osaka' },
   { keywords: ['SORA 堀江', 'SORA'], name: 'SORA 堀江店', url: 'https://maps.google.com/?q=SORA+Horie+Osaka' },
   { keywords: ["FREAK'S STORE 心齋橋", "FREAK'S STORE"], name: "FREAK'S STORE 心齋橋", url: 'https://maps.google.com/?q=FREAKS+STORE+Shinsaibashi' },
-  { keywords: ['北極星', '蛋包飯'], name: '北極星蛋包飯 心齋橋', url: 'https://maps.google.com/?q=Hokkyokusei+Shinsaibashi' },
   { keywords: ['道頓堀今井', '今井 本店', '今井'], name: '道頓堀 今井 本店', url: 'https://maps.google.com/?q=Dotonbori+Imai+Honten' },
 
   { keywords: ['天橋立', '飛龍觀'], name: '天橋立 飛龍觀', url: 'https://maps.google.com/?q=Amanohashidate+View+Land' },
   { keywords: ['伊根舟屋', '伊根', '觀光遊船'], name: '伊根舟屋 遊船', url: 'https://maps.google.com/?q=Ine+Bay+Sightseeing+Boat' },
   { keywords: ['八條口觀光巴士', '觀光巴士停車場', '觀光巴士乘車處'], name: '八條口觀光巴士乘車處', url: 'https://maps.google.com/?q=Kyoto+Station+Hachijo+Gate+Bus+Stop' },
-  { keywords: ['あぶりや', 'Aburiya'], name: 'あぶりや 道頓堀御堂筋店', url: 'https://maps.google.com/?q=Aburiya+Dotonbori' },
+  { keywords: ['道頓堀御堂筋'], name: '道頓堀御堂筋（下車點）', url: 'https://maps.google.com/?q=Dotonbori+Midosuji+Osaka' },
   { keywords: ['戎橋', '固力果', '跑跑人'], name: '道頓堀 固力果跑跑人', url: 'https://maps.google.com/?q=Glico+Man+Sign+Dotonbori' },
   { keywords: ['心齋橋筋', '心齋橋筋商店街', '心齋橋周邊', '採買伴手禮'], name: '心齋橋筋商店街', url: 'https://maps.google.com/?q=Shinsaibashisuji+Shopping+Street' },
-  { keywords: ['串かつだるま', 'だるま', '串かつ'], name: '元祖串かつ だるま 心齋橋', url: 'https://maps.google.com/?q=Kushikatsu+Daruma+Shinsaibashi' },
 
   { keywords: ['野宮神社'], name: '野宮神社', url: 'https://maps.google.com/?q=Nonomiya+Shrine+Kyoto' },
   { keywords: ['天龍寺', '曹源池'], name: '天龍寺', url: 'https://maps.google.com/?q=Tenryu-ji+Temple+Kyoto' },
-  { keywords: ['渡月橋'], name: '嵐山渡月橋', url: 'https://maps.google.com/?q=Togetsukyo+Bridge+Kyoto' },
+  { keywords: ['阪急嵐山'], name: '阪急嵐山站', url: 'https://maps.google.com/?q=Hankyu+Arashiyama+Station' },
   { keywords: ['嵐山大街', '長辻通', '嵐山午餐', 'よしむら', '古都芋'], name: '嵐山商店街', url: 'https://maps.google.com/?q=Arashiyama+Shopping+Street' },
+  { keywords: ['渡月橋'], name: '嵐山渡月橋', url: 'https://maps.google.com/?q=Togetsukyo+Bridge+Kyoto' },
   { keywords: ['竹林之道', '竹林小徑', '竹林'], name: '嵐山竹林小徑', url: 'https://maps.google.com/?q=Arashiyama+Bamboo+Grove' },
   { keywords: ['嵯峨嵐山站', '嵯峨嵐山', '嵯峨野線'], name: 'JR 嵯峨嵐山站', url: 'https://maps.google.com/?q=Saga-Arashiyama+Station' },
   { keywords: ['HUMAN MADE 1928', 'HUMAN MADE', 'Blue Bottle'], name: 'HUMAN MADE 1928', url: 'https://maps.google.com/?q=HUMAN+MADE+1928+Kyoto' },
@@ -337,27 +348,43 @@ const ACTIVITY_MAP_RULES: ActivityMapItem[] = [
   { keywords: ['名代炸豬排', 'Katsukura', 'Porta'], name: '名代炸豬排 (Porta)', url: 'https://maps.google.com/?q=Katsukura+Kyoto+Porta' },
   { keywords: ['神座拉麵', '神座'], name: '神座拉麵 (京都站)', url: 'https://maps.google.com/?q=Dotonbori+Kamukura+Kyoto+Station' },
 
-  { keywords: ['Workman', 'AEON MALL'], name: 'AEON MALL KYOTO', url: 'https://maps.google.com/?q=AEON+MALL+KYOTO' },
-  { keywords: ['ROUND1', 'ラウンドワン', '夾娃娃'], name: 'ROUND1 梅田店', url: 'https://maps.google.com/?q=ROUND1+Umeda+Osaka' },
+  { keywords: ['Workman', 'AEON MALL', 'KOHYO'], name: 'AEON MALL KYOTO', url: 'https://maps.google.com/?q=AEON+MALL+KYOTO' },
   { keywords: ['Hotel Vischio', 'Vischio', '比偲奇'], name: 'Hotel Vischio Kyoto', url: 'https://maps.google.com/?q=Hotel+Vischio+Kyoto' },
   { keywords: ['法拉格', 'THE FLAG', '心齋橋法拉格'], name: '心齋橋法拉格飯店', url: 'https://maps.google.com/?q=HOTEL+THE+FLAG+Shinsaibashi' },
 
   { keywords: ['第二航廈', 'T2'], name: '關西空港 T2', url: 'https://maps.google.com/?q=Kansai+International+Airport+Terminal+2' },
-  { keywords: ['第一航廈', 'T1', 'JR車站', 'JR 車站'], name: '關西空港駅 (JR)', url: 'https://maps.google.com/?q=Kansai+Airport+Station' },
+  { keywords: ['第一航廈', 'T1'], name: '關西空港 T1', url: 'https://maps.google.com/?q=Kansai+International+Airport+Terminal+1' },
   { keywords: ['HARUKA', '鐵路便當'], name: '關西空港駅 (HARUKA)', url: 'https://maps.google.com/?q=Kansai+Airport+Station' },
   { keywords: ['難波站', '南海難波', 'Rapi:t', '南海電鐵'], name: '南海難波站 (Rapi:t)', url: 'https://maps.google.com/?q=Namba+Station+Nankai' },
   { keywords: ['抵達關西機場', '前往機場', '辦理登機', '關西機場'], name: '關西國際機場 (KIX)', url: 'https://maps.google.com/?q=Kansai+International+Airport' },
   { keywords: ['難波享用美味午餐', '心齋橋/難波'], name: '道頓堀商圈', url: 'https://maps.google.com/?q=Dotonbori+Osaka' },
 ];
 
-function getActivityMap(content: string, tag: string | null, day?: number): { name: string; url: string } | null {
+function getActivityMap(content: string, tag: string | null, _day?: number): { name: string; url: string } | null {
   // Ignore route steps (e.g. 步驟①, 步驟②)
   if (tag && tag.includes('步驟')) return null;
   // Ignore in-hotel morning breakfast/lounge lines
   if (content.includes('飯店悠閒享用早餐') || content.includes('飯店 Lounge 享用')) return null;
 
-  const fullText = (tag ? tag + ' ' : '') + content;
+  // Priority 1: match the explicit 【tag】 first so primary venue always wins
+  if (tag) {
+    for (const item of ACTIVITY_MAP_RULES) {
+      if (item.keywords.some(k => tag.includes(k))) {
+        return { name: item.name, url: item.url };
+      }
+    }
+  }
 
+  // Priority 2: match main content before 備案 or ⚠️ notes
+  const primaryContent = content.split(/備案|⚠️/)[0];
+  for (const item of ACTIVITY_MAP_RULES) {
+    if (item.keywords.some(k => primaryContent.includes(k))) {
+      return { name: item.name, url: item.url };
+    }
+  }
+
+  // Priority 3: fallback to full text
+  const fullText = (tag ? tag + ' ' : '') + content;
   for (const item of ACTIVITY_MAP_RULES) {
     if (item.keywords.some(k => fullText.includes(k))) {
       return { name: item.name, url: item.url };
@@ -370,46 +397,174 @@ function getDayFoodMaps(day: number): { name: string; url: string }[] {
   switch (day) {
     case 1:
       return [
-        { name: 'JR 關西空港站 (鐵路便當/便利商店)', url: 'https://maps.google.com/?q=Kansai+Airport+Station' },
-        { name: 'Hotel Vischio 旁 7-Eleven / 超市', url: 'https://maps.google.com/?q=Hotel+Vischio+Kyoto' },
+        { name: 'Hotel Vischio 旁 7-Eleven', url: 'https://maps.google.com/?q=Hotel+Vischio+Kyoto' },
+        { name: 'AEON MALL KYOTO 1F KOHYO 超市', url: 'https://maps.google.com/?q=AEON+MALL+KYOTO' },
+        { name: '京都車站 Porta 地下街', url: 'https://maps.google.com/?q=Kyoto+Porta' },
       ];
     case 2:
       return [
-        { name: '名代炸豬排 Katsukura (Porta 地下街)', url: 'https://maps.google.com/?q=Katsukura+Kyoto+Porta' },
-        { name: 'どうとんぼり神座拉麵 (京都站地下街)', url: 'https://maps.google.com/?q=Dotonbori+Kamukura+Kyoto+Station' },
+        { name: '嵐山よしむら（午餐首選）', url: 'https://maps.google.com/?q=Arashiyama+Yoshimura+Kyoto' },
+        { name: '嵯峨豆腐 稻（嵐山備案）', url: 'https://maps.google.com/?q=Saga+Tofu+Ine+Arashiyama' },
+        { name: '名代炸豬排 Katsukura（Porta 晚餐）', url: 'https://maps.google.com/?q=Katsukura+Kyoto+Porta' },
+        { name: '神座拉麵（京都 Porta 備案）', url: 'https://maps.google.com/?q=Dotonbori+Kamukura+Kyoto+Station' },
       ];
     case 3:
       return [
-        { name: 'あぶりや 道頓堀御堂筋店 (綜合燒肉)', url: 'https://maps.google.com/?q=Aburiya+Dotonbori' },
+        { name: '元祖串かつ だるま 心齋橋店（晚餐首選）', url: 'https://maps.google.com/?q=Kushikatsu+Daruma+Shinsaibashi' },
+        { name: '道頓堀 今井 本店（週二有開備案）', url: 'https://maps.google.com/?q=Dotonbori+Imai+Honten' },
+        { name: '塩そば 時空 OSAKA（備案・現金）', url: 'https://maps.google.com/?q=Shio+Soba+Jiku+OSAKA' },
       ];
     case 4:
       return [
-        { name: '塩そば 時空 OSAKA (極上鹽拉麵)', url: 'https://maps.google.com/?q=Shio+Soba+Jiku+OSAKA' },
-        { name: 'にぎり長次郎 法善寺店 (活魚迴轉壽司)', url: 'https://maps.google.com/?q=Nigiri+Chojiro+Hozenji' },
-        { name: '道頓堀 今井 本店 (豆皮烏龍麵備案)', url: 'https://maps.google.com/?q=Dotonbori+Imai+Honten' },
-        { name: '北極星蛋包飯 心齋橋本店 (備案)', url: 'https://maps.google.com/?q=Hokkyokusei+Shinsaibashi' },
+        { name: '北極星蛋包飯 心齋橋本店（午餐首選）', url: 'https://maps.google.com/?q=Hokkyokusei+Shinsaibashi' },
+        { name: '心斎橋ミツヤ 心齋橋本店（午餐備案）', url: 'https://maps.google.com/?q=Shinsaibashi+Mitsuya+Honten' },
+        { name: 'にぎり長次郎 法善寺店（晚餐・1/4 自動訂位）', url: 'https://maps.google.com/?q=Nigiri+Chojiro+Hozenji' },
       ];
     case 5:
       return [
-        { name: '手打うどん 吾妻 (池田160年烏龍麵)', url: 'https://maps.google.com/?q=Azuma+Udon+Ikeda' },
-        { name: 'しゃぶ亭 心齋橋本店 (黑豬涮涮鍋)', url: 'https://maps.google.com/?q=Shabutei+Shinsaibashi' },
-        { name: 'しゃぶしゃぶつかだ (KITTE大阪備案)', url: 'https://maps.google.com/?q=KITTE+Osaka' },
+        { name: '美々卯 LUCUA 10F（12:30 已訂位）', url: 'https://maps.google.com/?q=Mimiu+LUCUA+Osaka' },
+        { name: 'しゃぶ亭 心齋橋本店（18:30 已訂位）', url: 'https://maps.google.com/?q=Shabutei+Shinsaibashi' },
       ];
     case 6:
       return [
-        { name: '元祖串かつ だるま 心齋橋店 (第1首選)', url: 'https://maps.google.com/?q=Kushikatsu+Daruma+Shinsaibashi' },
-        { name: '天保山 Marketplace 浪花美食橫丁 (午餐)', url: 'https://maps.google.com/?q=Tempozan+Marketplace' },
-        { name: '壽司郎 道頓堀店 (備案)', url: 'https://maps.google.com/?q=Sushiro+Dotonbori' },
+        { name: '天保山 Marketplace 浪花美食橫丁（午餐）', url: 'https://maps.google.com/?q=Tempozan+Marketplace' },
+        { name: '焼肉力丸 心齋橋店（除夕首選・1/4 自動訂位）', url: 'https://maps.google.com/?q=Yakiniku+Rikimaru+Shinsaibashi' },
+        { name: 'あぶりや 道頓堀御堂筋店（除夕備案）', url: 'https://maps.google.com/?q=Aburiya+Dotonbori' },
       ];
     case 7:
       return [
-        { name: '道頓堀 / 難波美食街', url: 'https://maps.google.com/?q=Dotonbori+Osaka' },
-        { name: '關西國際機場 餐廳街', url: 'https://maps.google.com/?q=Kansai+International+Airport' },
+        { name: 'りくろーおじさんの店 難波本店（起司蛋糕）', url: 'https://maps.google.com/?q=Rikuro+Ojisan+Namba+Main+Store' },
+        { name: '關西國際機場 T1 餐廳街', url: 'https://maps.google.com/?q=Kansai+International+Airport+Terminal+1' },
       ];
     default:
       return [];
   }
 }
+
+interface DayRouteStop {
+  label: string;
+  query: string;
+}
+
+const DAY_ROUTES: Record<number, { modeLabel: string; stops: DayRouteStop[] }> = {
+  1: {
+    modeLabel: '🚐 Get-e 專車直達（約 1h18m）',
+    stops: [
+      { label: '關西機場 T2', query: 'Kansai International Airport Terminal 2' },
+      { label: 'Hotel Vischio Kyoto', query: 'Hotel Vischio Kyoto' },
+      { label: 'AEON KOHYO 超市', query: 'AEON MALL KYOTO' },
+    ],
+  },
+  2: {
+    modeLabel: '🚆 嵐山單向 → 烏丸 NANGA → 🚕 teamLab',
+    stops: [
+      { label: 'JR 嵯峨嵐山', query: 'Saga-Arashiyama Station' },
+      { label: '竹林＆天龍寺', query: 'Tenryu-ji Temple Kyoto' },
+      { label: '渡月橋＆午餐', query: 'Arashiyama Yoshimura Kyoto' },
+      { label: 'NANGA 京都', query: 'NANGA SHOP KYOTO' },
+      { label: 'teamLab', query: 'teamLab Biovortex Kyoto' },
+      { label: 'Porta 炸豬排', query: 'Katsukura Kyoto Porta' },
+    ],
+  },
+  3: {
+    modeLabel: '🚌 KKday 一日團（行李隨車去大阪）',
+    stops: [
+      { label: '京都八條口巴士', query: 'Kyoto Station Hachijo Gate Bus Stop' },
+      { label: '天橋立', query: 'Amanohashidate View Land' },
+      { label: '伊根舟屋', query: 'Ine Bay Sightseeing Boat' },
+      { label: '心齋橋法拉格', query: 'HOTEL THE FLAG Shinsaibashi' },
+      { label: '串かつだるま', query: 'Kushikatsu Daruma Shinsaibashi' },
+    ],
+  },
+  4: {
+    modeLabel: '🚇 御堂筋線＋09:00 直達公車 → 下午慢活逛街',
+    stops: [
+      { label: '心齋橋法拉格', query: 'HOTEL THE FLAG Shinsaibashi' },
+      { label: '箕面萱野站', query: 'Minoh-kayano Station' },
+      { label: '勝尾寺', query: 'Katsuo-ji Temple Osaka' },
+      { label: '北極星蛋包飯', query: 'Hokkyokusei Shinsaibashi' },
+      { label: '心齋橋 PARCO', query: 'Shinsaibashi PARCO' },
+      { label: '長次郎法善寺', query: 'Nigiri Chojiro Hozenji' },
+    ],
+  },
+  5: {
+    modeLabel: '🚆 阪急池田 → 梅田順遊 → 回飯店放貨 → しゃぶ亭',
+    stops: [
+      { label: '池田泡麵博物館', query: 'Cup Noodles Museum Osaka Ikeda' },
+      { label: '美々卯 LUCUA', query: 'Mimiu LUCUA Osaka' },
+      { label: '阪急 3F＆B2', query: 'Hankyu Umeda Main Store' },
+      { label: 'ROUND1 梅田', query: 'ROUND1 Umeda Osaka' },
+      { label: '法拉格放貨', query: 'HOTEL THE FLAG Shinsaibashi' },
+      { label: 'しゃぶ亭', query: 'Shabutei Shinsaibashi' },
+    ],
+  },
+  6: {
+    modeLabel: '🚇 中央線大阪港全日 → 回心齋橋吃除夕燒肉',
+    stops: [
+      { label: '樂高樂園', query: 'Legoland Discovery Center Osaka' },
+      { label: '海遊館', query: 'Osaka Aquarium Kaiyukan' },
+      { label: '天保山摩天輪', query: 'Tempozan Giant Ferris Wheel' },
+      { label: '法拉格喘口氣', query: 'HOTEL THE FLAG Shinsaibashi' },
+      { label: '焼肉力丸 心齋橋', query: 'Yakiniku Rikimaru Shinsaibashi' },
+    ],
+  },
+  7: {
+    modeLabel: '🚶 難波晨間散步 → 10:30 專車往關西機場 T1',
+    stops: [
+      { label: '心齋橋法拉格', query: 'HOTEL THE FLAG Shinsaibashi' },
+      { label: '難波八阪神社', query: 'Namba Yasaka Shrine' },
+      { label: 'りくろー難波本店', query: 'Rikuro Ojisan Namba Main Store' },
+      { label: '關西機場 T1', query: 'Kansai International Airport Terminal 1' },
+    ],
+  },
+};
+
+function buildDayRouteUrl(stops: DayRouteStop[]): string {
+  const path = stops.map(s => encodeURIComponent(s.query)).join('/');
+  return `https://www.google.com/maps/dir/${path}`;
+}
+
+function splitWarningSegments(text: string): { main: string; warnings: string[] } {
+  const warnings: string[] = [];
+  let remaining = text;
+
+  // Extract parenthesized warnings like （⚠️ ...）
+  remaining = remaining.replace(/（(⚠️[^）]+)）/g, (_, w) => {
+    warnings.push(w.replace(/^⚠️\s*/, '').trim());
+    return '';
+  });
+
+  // Extract warnings inside parentheses that follow punctuation, e.g. （...；⚠️ ...） or （...。⚠️ ...）
+  remaining = remaining.replace(/([；;。，,]\s*)(⚠️[^）]+)(?=）)/g, (_, _sep, w) => {
+    warnings.push(w.replace(/^⚠️\s*/, '').trim());
+    return '';
+  });
+
+  // Extract trailing warnings after semicolon or punctuation like ；⚠️ ...
+  const trailingIdx = remaining.indexOf('⚠️');
+  if (trailingIdx !== -1) {
+    const before = remaining.slice(0, trailingIdx).replace(/[；;，,、\s]+$/, '');
+    const warnText = remaining.slice(trailingIdx).replace(/^⚠️\s*/, '').trim();
+    if (warnText) warnings.push(warnText);
+    remaining = before;
+  }
+
+  return {
+    main: remaining.replace(/\s{2,}/g, ' ').trim(),
+    warnings,
+  };
+}
+
+const BOOKING_CHECKLIST = [
+  { day: 'Day 1 (1/31)', item: 'Get-e 機場接送 (KIX T2 → Vischio)', status: '已訂位', tone: 'emerald' as const, detail: '5 人座含增高墊｜出發前 1 天複查碰面口與司機聯絡方式' },
+  { day: 'Day 2 (2/1)', item: 'teamLab Biovortex Kyoto 15:00', status: '已購票', tone: 'emerald' as const, detail: 'Klook 4 大 1 小 ¥20,200｜不可取消，可依政策改期' },
+  { day: 'Day 3 (2/2)', item: 'KKday 天橋立＆伊根併團一日遊', status: '已訂團', tone: 'emerald' as const, detail: '08:45 京都八條口上車｜大行李隨遊覽車帶去大阪' },
+  { day: 'Day 4 (2/3)', item: 'にぎり長次郎 法善寺店 19:00', status: '1/4 自動訂位', tone: 'amber' as const, detail: '節分日熱門｜Muse 排程 1/4 開訂檢查' },
+  { day: 'Day 5 (2/4)', item: '美々卯 LUCUA 10F 12:30', status: '已訂位 3FXK6W', tone: 'emerald' as const, detail: '5 位・にぎわい ¥2,860×4（小孩現場點）｜免費取消至 2/3，當日 100%' },
+  { day: 'Day 5 (2/4)', item: 'しゃぶ亭 心齋橋本店 18:30', status: '已訂位', tone: 'emerald' as const, detail: '5 位桌席｜免費線上取消至 2/3 23:00' },
+  { day: 'Day 6 (2/5)', item: '海遊館門票 ＆ 焼肉力丸 18:45/19:00', status: '1/4・1/6 待辦', tone: 'amber' as const, detail: '力丸 1/4 自動訂位（備案あぶりや）｜海遊館 1/6 檢查開賣' },
+  { day: 'Day 7 (2/6)', item: '大阪→KIX T1 回程機場接送 10:30', status: '1 月中旬預訂', tone: 'rose' as const, detail: '訂 5 人以上含增高墊＋可免費取消（如 Klook HiGo，前一日免費取消）' },
+];
 
 function App() {
   const [activeTab, setActiveTab] = useState<'itinerary' | 'hotels' | 'shopping' | 'food'>('itinerary');
@@ -462,15 +617,15 @@ function App() {
                 <Baby className="w-7 h-7 text-white" />
               </div>
               <div>
-                <h1 className="text-2xl font-black tracking-tight text-white drop-shadow-sm">
+                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white drop-shadow-sm">
                   {TRIP_INFO.title}
                 </h1>
-                <p className="text-white/80 text-sm font-semibold mt-0.5">{TRIP_INFO.subtitle}</p>
+                <p className="text-white/85 text-xs sm:text-sm font-semibold mt-0.5">{TRIP_INFO.subtitle}</p>
               </div>
             </div>
-            <div className="bg-white/20 backdrop-blur-sm px-3 py-2 rounded-xl border border-white/30 flex items-center gap-2">
+            <div className="bg-white/20 backdrop-blur-sm px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-white/30 flex items-center gap-1.5 sm:gap-2 shrink-0">
               <Snowflake className="w-4 h-4 text-white" />
-              <span className="text-xs font-bold text-white">{TRIP_INFO.season}</span>
+              <span className="text-[11px] sm:text-xs font-bold text-white whitespace-nowrap">{TRIP_INFO.season}</span>
             </div>
           </div>
 
@@ -497,7 +652,7 @@ function App() {
 
       <main className="max-w-4xl mx-auto">
         {/* Navigation Tabs */}
-        <div className="flex overflow-x-auto no-scrollbar border-b border-stone-200 sticky top-0 bg-white z-40 px-4 shadow-sm">
+        <div className="flex justify-between sm:justify-start overflow-x-auto no-scrollbar border-b border-stone-200 sticky top-0 bg-white z-40 px-2 sm:px-4 shadow-sm">
           {[
             { id: 'itinerary', label: '每日行程', icon: Calendar },
             { id: 'hotels', label: '住宿路線', icon: Building2 },
@@ -507,13 +662,13 @@ function App() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`flex items-center gap-2 whitespace-nowrap py-4 px-5 text-sm transition-all border-b-[3px] ${
+              className={`flex items-center gap-1.5 sm:gap-2 whitespace-nowrap py-3.5 sm:py-4 px-2.5 sm:px-5 text-xs sm:text-sm transition-all border-b-[3px] ${
                 activeTab === tab.id
                   ? 'border-rose-500 text-rose-600 font-bold'
                   : 'border-transparent text-stone-400 hover:text-rose-400'
               }`}
             >
-              <tab.icon className="w-4 h-4" />
+              <tab.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>{tab.label}</span>
             </button>
           ))}
@@ -549,7 +704,7 @@ function App() {
                   <motion.div key={`day-content-${activeDay}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
 
                     {/* ── Day Header Banner ── */}
-                    <div className="rounded-2xl p-5 mb-5 relative overflow-hidden" style={{ background: 'linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 50%, #FFCCBC 100%)', border: '1.5px solid #F5C89A' }}>
+                    <div className="rounded-2xl p-5 mb-4 relative overflow-hidden" style={{ background: 'linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 50%, #FFCCBC 100%)', border: '1.5px solid #F5C89A' }}>
                       <div className="absolute -right-8 -top-8 w-32 h-32 rounded-full opacity-20" style={{ background: 'radial-gradient(circle, #F59E0B, transparent)' }} />
                       <div className="relative z-10">
                         <div className="flex items-center gap-2 mb-1">
@@ -557,13 +712,74 @@ function App() {
                           <span className="text-xs font-black px-2.5 py-0.5 rounded-full text-white" style={{ background: 'linear-gradient(135deg, #F59E0B, #EA580C)' }}>
                             DAY {currentDay.day}
                           </span>
-                          <span className="text-xs font-bold text-amber-700 bg-amber-100 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                          <span className="text-xs font-bold text-amber-800 bg-amber-100/90 border border-amber-200 px-2.5 py-0.5 rounded-full">
                             {currentDay.date}
                           </span>
                         </div>
-                        <p className="text-sm font-semibold text-amber-900 leading-relaxed mt-2 whitespace-pre-wrap">{currentDay.highlights.split('\n')[0]}</p>
+                        {(() => {
+                          const [headline, ...rest] = currentDay.highlights.split(/\r?\n/).filter(Boolean);
+                          return (
+                            <>
+                              <p className="text-sm sm:text-[15px] font-black text-amber-950 leading-snug mt-2">{headline}</p>
+                              {rest.length > 0 && (
+                                <p className="text-xs font-medium text-amber-900/85 leading-relaxed mt-1.5 bg-white/45 rounded-xl px-3 py-2 border border-amber-200/70">
+                                  {rest.join(' ')}
+                                </p>
+                              )}
+                            </>
+                          );
+                        })()}
                       </div>
                     </div>
+
+                    {/* ── Daily Route Overview & One-Tap Google Maps Multi-Stop Bar ── */}
+                    {DAY_ROUTES[currentDay.day] && (
+                      <div className="mb-5 rounded-2xl border bg-white p-3.5 sm:p-4 shadow-2xs" style={{ borderColor: '#F0D9BE' }}>
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="inline-flex items-center gap-1 text-xs font-black text-amber-950">
+                              <Map className="w-4 h-4 text-orange-500" />
+                              今日動線地圖總覽
+                            </span>
+                            <span className="text-[11px] font-semibold text-stone-500 bg-stone-100 px-2 py-0.5 rounded-full">
+                              {DAY_ROUTES[currentDay.day].modeLabel}
+                            </span>
+                          </div>
+                          <a
+                            href={buildDayRouteUrl(DAY_ROUTES[currentDay.day].stops)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 text-[11px] font-black px-3 py-1.5 rounded-xl text-white shadow-xs transition-all hover:opacity-95 active:scale-95 shrink-0"
+                            style={{ background: 'linear-gradient(135deg, #EA580C, #E11D48)' }}
+                          >
+                            <Navigation className="w-3.5 h-3.5" />
+                            <span>Google Maps 一鍵看整日路線</span>
+                            <ExternalLink className="w-3 h-3 opacity-85" />
+                          </a>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {DAY_ROUTES[currentDay.day].stops.map((stop, sIdx, arr) => (
+                            <div key={stop.label} className="inline-flex items-center gap-1.5">
+                              <a
+                                href={`https://maps.google.com/?q=${encodeURIComponent(stop.query)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-xl bg-amber-50/90 hover:bg-orange-100 text-amber-950 border border-amber-200/90 transition-colors"
+                                title={`開啟 Google Maps：${stop.label}`}
+                              >
+                                <span className="w-4 h-4 rounded-full bg-orange-500 text-white text-[10px] font-black inline-flex items-center justify-center shrink-0">
+                                  {sIdx + 1}
+                                </span>
+                                <span>{stop.label}</span>
+                              </a>
+                              {sIdx < arr.length - 1 && (
+                                <ChevronRight className="w-3.5 h-3.5 text-orange-300 shrink-0" />
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
 
                     {/* ── Main 2-Column Layout ── */}
                     <div className="grid grid-cols-1 lg:grid-cols-[3fr_2fr] gap-4 items-start">
@@ -575,6 +791,7 @@ function App() {
                         {/* Section Header */}
                         <div className="flex items-center gap-2 mb-3">
                           <span className="text-xs font-black px-2.5 py-1 rounded-full text-white" style={{ background: 'linear-gradient(135deg, #F59E0B, #EA580C)' }}>行程時間軸</span>
+                          <span className="text-[11px] text-stone-400 font-medium">點擊右側地標可直接開啟導航</span>
                           <div className="h-px flex-1" style={{ background: 'linear-gradient(to right, #F59E0B30, transparent)' }} />
                         </div>
 
@@ -591,43 +808,61 @@ function App() {
                                 seenPhotosOnDay.add(currentDayHotel.coverImage);
                               }
                               return currentDay.schedule.split(/\r?\n/).filter(line => line.trim().length > 0).map((line, idx) => {
-                              const timeMatch = line.match(/^(\d{1,2}:\d{2}(?:[–\-]\d{1,2}:\d{2})?|早上|上午|中午|下午|傍晚|晚上|抵達後|約\d{1,2}:\d{2})/);
-                              const time = timeMatch ? timeMatch[1] : null;
-                              let content = timeMatch ? line.slice(timeMatch[0].length).trim() : line.replace(/^[→\-•]?\s*/, '').trim();
+                              const isHeader = line.startsWith('━━') || line.startsWith('🏠');
+                              if (isHeader) {
+                                return (
+                                  <div key={idx} className="ml-9 my-1.5 flex items-center gap-2">
+                                    <div className="h-px flex-1 bg-orange-200" />
+                                    <span className="text-[11px] font-bold text-orange-600 bg-orange-50 border border-orange-200 px-2.5 py-0.5 rounded-full">
+                                      {line.replace(/^━+\s*/, '').replace(/\s*━+$/, '').trim()}
+                                    </span>
+                                    <div className="h-px flex-1 bg-orange-200" />
+                                  </div>
+                                );
+                              }
+
+                              // Strip leading decorative emojis before extracting time and 【tag】
+                              const leadingEmojiMatch = line.match(/^([\p{Extended_Pictographic}\uFE0F\u200D]+)\s*/u);
+                              const leadingEmoji = leadingEmojiMatch ? leadingEmojiMatch[1] : null;
+                              let restLine = leadingEmojiMatch ? line.slice(leadingEmojiMatch[0].length).trim() : line.trim();
+
+                              const timeMatch = restLine.match(/^((?:約\s*)?\d{1,2}:\d{2}(?:[–\-]\d{1,2}:\d{2})?|早上|上午|中午|下午|傍晚|晚上|抵達後)/);
+                              const time = timeMatch ? timeMatch[1].replace(/\s+/g, ' ') : null;
+                              let content = timeMatch ? restLine.slice(timeMatch[0].length).trim() : restLine.replace(/^[→\-•]?\s*/, '').trim();
+
+                              // Also strip any emoji right before 【tag】 (e.g. 19:45-21:00 🚂【...】)
+                              const midEmojiMatch = content.match(/^([\p{Extended_Pictographic}\uFE0F\u200D]+)\s*(?=【)/u);
+                              const midEmoji = midEmojiMatch ? midEmojiMatch[1] : null;
+                              if (midEmojiMatch) content = content.slice(midEmojiMatch[0].length).trim();
 
                               const tagMatch = content.match(/^【([^】]+)】/);
                               const tag = tagMatch ? tagMatch[1] : null;
                               if (tag) content = content.slice(tagMatch![0].length).trim();
 
                               // Detect activity type for icon
-                              const isMeal = content.includes('早餐') || content.includes('午餐') || content.includes('晚餐') || content.includes('餐廳') || content.includes('享用') || content.includes('拉麵') || content.includes('炸豬排') || content.includes('泡湯');
-                              const isTransport = content.includes('搭乘') || content.includes('巴士') || content.includes('電車') || content.includes('抵達') || content.includes('接駁') || content.includes('HARUKA') || content.includes('Rapi');
-                              const isHotel = content.includes('Check-in') || content.includes('入住') || content.includes('飯店') || content.includes('退房');
-                              const isShopping = content.includes('逛') || content.includes('商店') || content.includes('選物') || content.includes('採買') || content.includes('PARCO') || content.includes('百貨');
-                              const isLandmark = tag?.includes('地點') || content.includes('博物館') || content.includes('神社') || content.includes('公園') || content.includes('景區');
+                              const fullSemantic = `${tag || ''} ${content}`;
+                              const isMeal = fullSemantic.includes('早餐') || fullSemantic.includes('午餐') || fullSemantic.includes('晚餐') || fullSemantic.includes('餐廳') || fullSemantic.includes('享用') || fullSemantic.includes('拉麵') || fullSemantic.includes('炸豬排') || fullSemantic.includes('燒肉') || fullSemantic.includes('壽司') || fullSemantic.includes('蛋包飯') || fullSemantic.includes('串かつ') || fullSemantic.includes('美々卯') || fullSemantic.includes('しゃぶ亭') || fullSemantic.includes('泡湯');
+                              const isTransport = fullSemantic.includes('搭乘') || fullSemantic.includes('巴士') || fullSemantic.includes('電車') || fullSemantic.includes('抵達') || fullSemantic.includes('接駁') || fullSemantic.includes('接送') || fullSemantic.includes('HARUKA') || fullSemantic.includes('Rapi') || fullSemantic.includes('起飛') || fullSemantic.includes('計程車');
+                              const isHotel = fullSemantic.includes('Check-in') || fullSemantic.includes('入住') || fullSemantic.includes('退房') || fullSemantic.includes('放貨') || fullSemantic.includes('回飯店');
+                              const isShopping = fullSemantic.includes('逛') || fullSemantic.includes('商店') || fullSemantic.includes('選物') || fullSemantic.includes('採買') || fullSemantic.includes('PARCO') || fullSemantic.includes('百貨') || fullSemantic.includes('NANGA') || fullSemantic.includes('ROUND1');
+                              const isLandmark = tag?.includes('地點') || fullSemantic.includes('博物館') || fullSemantic.includes('神社') || fullSemantic.includes('勝尾寺') || fullSemantic.includes('天龍寺') || fullSemantic.includes('海遊館') || fullSemantic.includes('樂高') || fullSemantic.includes('teamLab') || fullSemantic.includes('摩天輪');
 
-                              const activityEmoji = isMeal ? '🍽️' : isHotel ? '🏨' : isShopping ? '🛍️' : isTransport ? '🚆' : isLandmark ? '📍' : '✨';
-
-                              const isHeader = line.startsWith('━━') || line.startsWith('🏠');
-
-                              if (isHeader) {
-                                return (
-                                  <div key={idx} className="ml-9 my-1 flex items-center gap-2">
-                                    <div className="h-px flex-1 bg-orange-200" />
-                                    <span className="text-[10px] font-bold text-orange-500 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-full">{content.replace(/^━+\s*/, '').replace(/\s*━+$/, '').trim()}</span>
-                                    <div className="h-px flex-1 bg-orange-200" />
-                                  </div>
-                                );
-                              }
+                              const activityEmoji = midEmoji || leadingEmoji || (isMeal ? '🍽️' : isHotel ? '🏨' : isShopping ? '🛍️' : isTransport ? '🚆' : isLandmark ? '📍' : '✨');
+                              const isConfirmedBooking = /已訂位|已購票|已訂機場接送|確認碼/.test(fullSemantic);
+                              const { main: mainText, warnings } = splitWarningSegments(content);
 
                               return (
                                 <div key={idx} className="relative flex items-start gap-0">
                                   {/* Timeline node */}
                                   <div className="flex-shrink-0 w-9 flex flex-col items-center">
-                                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center z-10 mt-2 transition-all ${
-                                      idx === 0 ? 'timeline-dot-active border-orange-400 bg-orange-400' : 'border-orange-300 bg-white'
+                                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center z-10 mt-2.5 transition-all ${
+                                      isConfirmedBooking
+                                        ? 'border-emerald-500 bg-emerald-500'
+                                        : idx === 0
+                                        ? 'timeline-dot-active border-orange-400 bg-orange-400'
+                                        : 'border-orange-300 bg-white'
                                     }`}>
-                                      <div className={`w-2 h-2 rounded-full ${idx === 0 ? 'bg-white' : 'bg-orange-300'}`} />
+                                      <div className={`w-2 h-2 rounded-full ${idx === 0 || isConfirmedBooking ? 'bg-white' : 'bg-orange-300'}`} />
                                     </div>
                                   </div>
 
@@ -639,8 +874,14 @@ function App() {
                                       return true;
                                     });
                                     return (
-                                      <div className="flex-1 mb-2.5 rounded-xl border overflow-hidden" style={{ background: '#FFFBF6', borderColor: '#F0D9BE' }}>
-                                        <div className="px-3.5 pt-3 pb-2">
+                                      <div
+                                        className="flex-1 mb-2.5 rounded-xl border overflow-hidden shadow-2xs"
+                                        style={{
+                                          background: isConfirmedBooking ? '#F6FEF9' : '#FFFBF6',
+                                          borderColor: isConfirmedBooking ? '#A7F3D0' : '#F0D9BE',
+                                        }}
+                                      >
+                                        <div className="px-3.5 pt-3 pb-2.5">
                                           {(() => {
                                             const rawMapInfo = getActivityMap(content, tag, currentDay.day);
                                             let mapInfo: { name: string; url: string } | null = null;
@@ -650,22 +891,28 @@ function App() {
                                               mapInfo = rawMapInfo;
                                             }
                                             return (
-                                              <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
+                                              <div className="flex flex-wrap items-center justify-between gap-1.5 mb-2">
                                                 <div className="flex flex-wrap items-center gap-1.5">
                                                   {time && (
-                                                    <span className="text-[10px] font-black px-2 py-0.5 rounded-lg text-white flex items-center gap-1" style={{ background: 'linear-gradient(135deg, #D97706, #EA580C)' }}>
+                                                    <span className="text-[11px] font-black px-2 py-0.5 rounded-lg text-white flex items-center gap-1 shadow-2xs" style={{ background: 'linear-gradient(135deg, #D97706, #EA580C)' }}>
                                                       <Clock className="w-2.5 h-2.5" />
                                                       {time}
                                                     </span>
                                                   )}
                                                   {tag && (
-                                                    <span className={`text-[10px] font-black px-2 py-0.5 rounded-lg border ${
-                                                      tag.includes('地點') ? 'bg-rose-500 text-white border-rose-600'
-                                                      : tag.includes('飯店') || tag.includes('入住') ? 'bg-purple-100 text-purple-700 border-purple-200'
-                                                      : tag.includes('上車') || tag.includes('下車') ? 'bg-blue-100 text-blue-700 border-blue-200'
-                                                      : 'bg-amber-100 text-amber-800 border-amber-200'
+                                                    <span className={`text-[11px] font-black px-2 py-0.5 rounded-lg border ${
+                                                      /已訂位|已購票|已訂/.test(tag) ? 'bg-emerald-600 text-white border-emerald-700'
+                                                      : tag.includes('除夕') || tag.includes('地點') ? 'bg-rose-500 text-white border-rose-600'
+                                                      : tag.includes('飯店') || tag.includes('入住') || tag.includes('午休') ? 'bg-purple-100 text-purple-800 border-purple-200'
+                                                      : tag.includes('上車') || tag.includes('下車') || tag.includes('機場') || tag.includes('離開') ? 'bg-blue-100 text-blue-800 border-blue-200'
+                                                      : 'bg-amber-100 text-amber-900 border-amber-200'
                                                     }`}>
                                                       {tag}
+                                                    </span>
+                                                  )}
+                                                  {isConfirmedBooking && (!tag || !/已訂位|已購票|已訂/.test(tag)) && (
+                                                    <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                                      ✓ 已確認
                                                     </span>
                                                   )}
                                                   <span className="text-base leading-none">{activityEmoji}</span>
@@ -677,18 +924,33 @@ function App() {
                                                     href={mapInfo.url}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-lg text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-all shadow-2xs group shrink-0 active:scale-95"
+                                                    className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-lg text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-all shadow-2xs group shrink-0 active:scale-95"
                                                     title={`在 Google Maps 打開「${mapInfo.name}」`}
                                                   >
                                                     <MapPin className="w-3 h-3 text-rose-500 group-hover:scale-110 transition-transform" />
-                                                    <span className="max-w-[130px] sm:max-w-none truncate">{mapInfo.name}</span>
+                                                    <span className="max-w-[145px] sm:max-w-none truncate">{mapInfo.name}</span>
                                                     <ExternalLink className="w-2.5 h-2.5 text-rose-400 group-hover:text-rose-600 transition-colors" />
                                                   </a>
                                                 )}
                                               </div>
                                             );
                                           })()}
-                                          <p className="text-xs font-semibold text-stone-800 leading-relaxed">{content}</p>
+                                          {mainText && (
+                                            <p className="text-[13px] font-medium text-stone-800 leading-relaxed">{mainText}</p>
+                                          )}
+                                          {warnings.length > 0 && (
+                                            <div className="mt-2 space-y-1.5">
+                                              {warnings.map((w, wIdx) => (
+                                                <div
+                                                  key={wIdx}
+                                                  className="flex items-start gap-1.5 text-[12px] font-semibold text-amber-950 bg-amber-50 border border-amber-200/90 rounded-lg px-2.5 py-1.5 leading-relaxed"
+                                                >
+                                                  <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                                                  <span>{w}</span>
+                                                </div>
+                                              ))}
+                                            </div>
+                                          )}
                                         </div>
                                         {/* ── Inline Photos ── */}
                                         {photos.length > 0 && (
@@ -701,7 +963,7 @@ function App() {
                                               <div
                                                 key={pIdx}
                                                 className="rounded-lg overflow-hidden cursor-pointer group relative"
-                                                onClick={() => setPreviewImage({ url: photoUrl, caption: content.slice(0, 30) })}
+                                                onClick={() => setPreviewImage({ url: photoUrl, caption: (tag || content).slice(0, 30) })}
                                               >
                                                 <img
                                                   src={photoUrl}
@@ -724,7 +986,7 @@ function App() {
                           </div>
                         </div>
 
-                        {/* ── Guide Card (e.g. Airport T2→T1) ── */}
+                        {/* ── Guide Card (e.g. Airport Get-e Pickup) ── */}
                         {currentDay.guide && (
                           <div className="mt-3 rounded-2xl overflow-hidden border" style={{ background: '#1C1917', borderColor: '#292524' }}>
                             <div className="flex items-center gap-2 px-4 py-3" style={{ background: 'linear-gradient(135deg, #292524, #1C1917)' }}>
@@ -735,41 +997,43 @@ function App() {
                               <p className="text-stone-300 text-xs leading-relaxed">{currentDay.guide.description}</p>
                               <ul className="space-y-2">
                                 {currentDay.guide.steps.map((step, idx) => (
-                                  <li key={idx} className="flex items-start gap-2 text-stone-200 text-xs">
+                                  <li key={idx} className="flex items-start gap-2 text-stone-200 text-xs leading-relaxed">
                                     <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                                     <span>{step}</span>
                                   </li>
                                 ))}
                               </ul>
-                              <div className="grid grid-cols-3 gap-2 mt-2">
-                                {currentDay.guide.images.map((img, idx) => (
-                                  <div
-                                    key={idx}
-                                    onClick={() => setPreviewImage({ url: img.url, caption: img.caption })}
-                                    className="rounded-xl overflow-hidden border border-white/10 cursor-pointer group"
-                                  >
-                                    <img src={img.url} alt={img.caption} className="w-full h-20 object-cover opacity-75 group-hover:opacity-100 transition-opacity" />
-                                    <div className="p-1.5 text-[10px] text-center text-stone-400 font-medium">{img.caption}</div>
-                                  </div>
-                                ))}
-                              </div>
+                              {currentDay.guide.images && currentDay.guide.images.length > 0 && (
+                                <div className="grid grid-cols-3 gap-2 mt-2">
+                                  {currentDay.guide.images.map((img, idx) => (
+                                    <div
+                                      key={idx}
+                                      onClick={() => setPreviewImage({ url: img.url, caption: img.caption })}
+                                      className="rounded-xl overflow-hidden border border-white/10 cursor-pointer group"
+                                    >
+                                      <img src={img.url} alt={img.caption} className="w-full h-20 object-cover opacity-75 group-hover:opacity-100 transition-opacity" />
+                                      <div className="p-1.5 text-[10px] text-center text-stone-400 font-medium">{img.caption}</div>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
                             </div>
                           </div>
                         )}
 
-                        {/* ── Shopping Hub card (Day 4/7) ── */}
-                        {(currentDay.day === 4 || currentDay.day === 7) && (
+                        {/* ── Shopping Hub card (Day 4 only) ── */}
+                        {currentDay.day === 4 && (
                           <div className="mt-3 rounded-2xl overflow-hidden border relative" style={{ background: 'linear-gradient(135deg, #0F172A, #1E1B4B)', borderColor: '#4F46E5AA' }}>
                             <div className="absolute inset-0 opacity-10" style={{ background: 'radial-gradient(circle at top right, #F43F5E, transparent), radial-gradient(circle at bottom left, #6366F1, transparent)' }} />
                             <div className="relative z-10 p-4">
                               <div className="flex items-center gap-2 mb-2">
                                 <span className="bg-rose-500 text-white text-[11px] font-black px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                                  <Sparkles className="w-3 h-3" /> 日潮零折返路線
+                                  <Sparkles className="w-3 h-3" /> Day 4 下午不折返逛街
                                 </span>
                               </div>
-                              <h3 className="text-base font-black text-white mb-1">大阪 NANGA ＆ HUMAN MADE 🛍️</h3>
+                              <h3 className="text-base font-black text-white mb-1">心齋橋 PARCO 日潮精選 🛍️</h3>
                               <p className="text-xs text-stone-300 leading-relaxed mb-3">
-                                SORA 堀江店（NANGA 聯名）、NANGA 旗艦店、HUMAN MADE（PARCO 1F）與 FREAK'S STORE（NAUTICA JP）
+                                主攻 PARCO 1F HUMAN MADE ＋ 2F BEAMS（離飯店步行 3 分鐘）；若 Day 2 跳過 NANGA 京都店，可備案補逛 SORA 堀江店！
                               </p>
                               <div className="flex gap-2">
                                 <button
@@ -782,7 +1046,7 @@ function App() {
                                   onClick={() => { setShoppingCityFilter('大阪'); setActiveTab('shopping'); }}
                                   className="flex-1 bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-bold px-3 py-2 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                                 >
-                                  全部 18 家潮店 <ChevronRight className="w-3.5 h-3.5" />
+                                  全部 {SHOPPING_SPOTS.length} 家潮店 <ChevronRight className="w-3.5 h-3.5" />
                                 </button>
                               </div>
                             </div>
@@ -934,9 +1198,14 @@ function App() {
                             {currentDay.transport.split(/\r?\n/).filter(l => l.trim()).map((line, idx) => (
                               <div key={idx} className="flex items-start gap-2 text-[12px] text-stone-700">
                                 <span className="text-base leading-none mt-0.5 shrink-0">
-                                  {line.includes('巴士') || line.includes('🚌') ? '🚌' : line.includes('步行') || line.includes('🚶') ? '🚶' : line.includes('電鐵') || line.includes('地鐵') || line.includes('JR') ? '🚆' : '🚕'}
+                                  {line.includes('接送') || line.includes('🚐') ? '🚐'
+                                    : line.includes('飛機') || line.includes('✈️') ? '✈️'
+                                    : line.includes('巴士') || line.includes('🚌') ? '🚌'
+                                    : line.includes('步行') || line.includes('🚶') ? '🚶'
+                                    : line.includes('電鐵') || line.includes('地鐵') || line.includes('JR') || line.includes('阪急') || line.includes('🚆') ? '🚆'
+                                    : '🚕'}
                                 </span>
-                                <span className="leading-relaxed">{line.replace(/^[🚌🚶🚆🚕]\s*/, '')}</span>
+                                <span className="leading-relaxed">{line.replace(/^(?:[\p{Extended_Pictographic}\uFE0F\u200D]+)\s*/u, '')}</span>
                               </div>
                             ))}
 
@@ -1026,7 +1295,7 @@ function App() {
                       </div>
                     </div>
                     {/* End 2-col grid */}
-                    {/* ── Universal Travel Guide & Emergency Contacts (實用資訊整合) ── */}
+                    {/* ── Universal Travel Guide & Bookings Overview (實用資訊與訂位總表) ── */}
                     <div className="mt-6 rounded-2xl border overflow-hidden" style={{ background: '#FFFBF6', borderColor: '#F0D9BE' }}>
                       <button
                         onClick={() => setShowUniversalTips(!showUniversalTips)}
@@ -1038,19 +1307,53 @@ function App() {
                           </div>
                           <div>
                             <h3 className="text-sm font-black text-amber-950 flex flex-wrap items-center gap-2">
-                              全旅程實用指南 ＆ 海外緊急求助 📋
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 border border-orange-200">必看必備</span>
+                              全程訂位總表・實用指南 ＆ 海外緊急求助 📋
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">含訂位編號與取消期限</span>
                             </h3>
-                            <p className="text-xs text-stone-500 mt-0.5">包含駐日急難電話、7歲兒童票價ICOCA、冬季洋蔥穿搭、退稅免稅規則與排隊原則</p>
+                            <p className="text-xs text-stone-500 mt-0.5">快速查看 7 天訂位確認碼、免費取消截止日、5 人搭車規範、7 歲 ICOCA 與駐日急難電話</p>
                           </div>
                         </div>
                         <span className="text-xs font-bold px-3 py-1.5 rounded-xl border transition-all text-amber-800 bg-amber-50 border-amber-200 shrink-0 ml-2">
-                          {showUniversalTips ? '收起指南 ▲' : '展開查看 ▼'}
+                          {showUniversalTips ? '收起總表 ▲' : '展開查看 ▼'}
                         </span>
                       </button>
 
                       {showUniversalTips && (
-                        <div className="px-5 pb-5 pt-2 border-t space-y-4" style={{ borderColor: '#F5DFC0' }}>
+                        <div className="px-5 pb-5 pt-3 border-t space-y-4" style={{ borderColor: '#F5DFC0' }}>
+                          {/* Booking & Deadline Master Checklist */}
+                          <div className="p-4 rounded-xl bg-white border border-emerald-200 shadow-sm space-y-2.5">
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
+                              <div className="flex items-center gap-2 text-emerald-800 font-black text-xs sm:text-sm">
+                                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                                全程已訂位 ＆ 取消／待辦期限總表
+                              </div>
+                              <span className="text-[11px] font-semibold text-stone-500">4 大 1 小（2 位吃牛・3 位不吃牛）</span>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              {BOOKING_CHECKLIST.map((b, bIdx) => (
+                                <div
+                                  key={bIdx}
+                                  className="rounded-xl p-2.5 border bg-stone-50/70 border-stone-200/80 space-y-1"
+                                >
+                                  <div className="flex items-center justify-between gap-1.5">
+                                    <span className="text-[11px] font-black text-stone-500">{b.day}</span>
+                                    <span className={`text-[10px] font-black px-2 py-0.5 rounded-full border ${
+                                      b.tone === 'emerald'
+                                        ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                                        : b.tone === 'amber'
+                                        ? 'bg-amber-100 text-amber-800 border-amber-200'
+                                        : 'bg-rose-100 text-rose-800 border-rose-200'
+                                    }`}>
+                                      {b.status}
+                                    </span>
+                                  </div>
+                                  <div className="text-xs font-black text-stone-900 leading-snug">{b.item}</div>
+                                  <p className="text-[11px] text-stone-600 leading-relaxed">{b.detail}</p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                             {/* Emergency */}
                             <div className="p-4 rounded-xl bg-white border border-rose-200 shadow-sm">
@@ -1080,12 +1383,12 @@ function App() {
                             {/* Kids Tickets & ICOCA */}
                             <div className="p-4 rounded-xl bg-white border border-emerald-200 shadow-sm">
                               <div className="flex items-center gap-2 mb-2 text-emerald-600 font-black text-xs">
-                                <Ticket className="w-4 h-4" /> 🎫 7歲兒童交通與票價規則
+                                <Ticket className="w-4 h-4" /> 🎫 7歲兒童交通與 5 人叫車規則
                               </div>
                               <ul className="text-xs text-stone-700 space-y-1.5 leading-relaxed">
                                 <li><strong>鐵路半價：</strong>JR、地鐵、私鐵 6-11 歲為兒童半價票（觀光設施 4-11 歲兒童價）。</li>
-                                <li><strong>兒童版 ICOCA：</strong>於關西機場出示小孩護照申辦「こどもICOCA」，搭車超商嗶卡極順暢。</li>
-                                <li><strong>推車與體力：</strong>心齋橋與各大車站電梯便利，飯店均配有投幣洗脫烘衣機方便隨時換洗。</li>
+                                <li><strong>兒童版 ICOCA：</strong>Day 2 於京都車站出示小孩護照申辦「こどもICOCA」，搭車與超商嗶卡極順暢。</li>
+                                <li><strong>5 人搭計程車規範：</strong>日本普通計程車最多坐 4 位乘客，4 大 1 小（5 人）須分 2 台或用 GO App 指定大型車。</li>
                               </ul>
                             </div>
 
@@ -1454,7 +1757,7 @@ function App() {
                     <h2 className="text-xl font-black text-stone-900">關西逛街地圖・日潮選物＆百貨爆買 🛍️</h2>
                   </div>
                   <p className="text-stone-500 text-sm">
-                    結合「那個矮子」日潮選物攻略（南船場、堀江橘子街、京都挖寶）與「一隻阿圓」梅田超好買百貨指南（LUCUA、阪急梅田、HEP FIVE），詳細標註品牌、樓層與省時動線！
+                    結合「那個矮子」日潮選物攻略（南船場、堀江橘子街、京都挖寶）與「一隻阿圓」梅田超好買百貨指南（LUCUA、阪急梅田、ROUND1），詳細標註品牌、樓層與省時動線！
                   </p>
                 </div>
 
@@ -1522,15 +1825,15 @@ function App() {
                       },
                       {
                         id: 'umeda_blast',
-                        title: '🏢 路線 2：大阪梅田 百貨爆買線',
-                        subtitle: 'LUCUA・阪急伴手禮・HEP摩天輪',
-                        badge: '一隻阿圓激推・雨天免淋雨',
+                        title: '🏢 路線 2：大阪梅田 百貨順遊線',
+                        subtitle: '美々卯・LUCUA・阪急 B2・ROUND1',
+                        badge: 'Day 5 實戰・全程室內連通',
                         color: 'from-amber-500 to-orange-600',
                       },
                       {
                         id: 'kyoto_dig',
                         title: '⛩️ 路線 3：京都日潮特價挖寶線',
-                        subtitle: '新風館・HUMAN MADE・LOFTMAN',
+                        subtitle: '新風館・HUMAN MADE・NANGA 京都',
                         badge: '京都日潮精選・一路向南零折返',
                         color: 'from-indigo-500 to-blue-600',
                       },
@@ -1566,7 +1869,7 @@ function App() {
                           </span>
                         </div>
                         <p className="text-stone-300 leading-relaxed">
-                          <strong>【Day4 輕鬆逛】</strong>：NANGA 大阪旗艦週三公休，NANGA 已改 Day2 京都店買；Day4 下午只逛<strong>心齋橋 PARCO（1F HUMAN MADE 10:00-20:00 ➔ 2F BEAMS）15:30-17:30，17:30 回飯店休息，19:00 長次郎晚餐（待訂）。SORA 堀江留作備案。</strong>
+                          <strong>【Day4 輕鬆逛】</strong>：NANGA 大阪旗艦週三公休，NANGA 已改 Day2 京都店買；Day4 下午只逛<strong>心齋橋 PARCO（1F HUMAN MADE 10:00-20:00 ➔ 2F BEAMS）15:30-17:30，17:30 回飯店休息，19:00 長次郎晚餐（1/4 自動訂位）。SORA 堀江留作備案。</strong>
                         </p>
                       </div>
 
@@ -1636,11 +1939,11 @@ function App() {
                             {
                               step: '晚餐',
                               time: '19:00 - 20:30',
-                              title: 'にぎり長次郎 法善寺店晚餐（待訂 19:00）',
-                              transit: '🚶 飯店往南漫步 6 分鐘直達道頓堀',
+                              title: 'にぎり長次郎 法善寺店晚餐（1/4 自動訂位 19:00）',
+                              transit: '🚶 飯店往南漫步 6 分鐘直達道頓堀・法善寺',
                               desc: '【經典大阪夜景】輕裝拍固力果跑跑人招牌與巨型立體螃蟹，享用長次郎迴轉壽司，餐後拍法善寺與道頓堀夜景，結束充實完美的一天！',
                               tags: ['長次郎', '法善寺', '道頓堀夜景'],
-                              maps: 'https://www.google.com/maps/search/?api=1&query=Dotonbori+Glico+Sign',
+                              maps: 'https://www.google.com/maps/search/?api=1&query=Nigiri+Chojiro+Hozenji',
                             },
                           ].map((s, idx) => (
                             <div key={idx} className="bg-white/5 hover:bg-white/[0.08] p-3.5 sm:p-4 rounded-2xl border border-white/10 flex gap-3 items-start transition-all">
@@ -1678,14 +1981,14 @@ function App() {
                     <div className="space-y-4 pt-2">
                       <div className="bg-amber-950/50 rounded-2xl p-4 border border-amber-500/30 text-xs space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2 text-amber-200">
-                          <span className="font-bold text-amber-300 text-sm">⏱️ 建議時段：10:30 - 16:30（全程約 4~5 小時）</span>
-                          <span className="font-bold text-emerald-400">🚇 地鐵 6 分鐘直達・100% 全程地下道連通</span>
+                          <span className="font-bold text-amber-300 text-sm">⏱️ Day 5 實戰時段：12:30 - 17:15（含午餐約 4.5 小時）</span>
+                          <span className="font-bold text-emerald-400">🚆 阪急池田直達梅田・御堂筋線 7 分回飯店</span>
                           <span className="bg-amber-500/20 text-amber-300 px-2.5 py-0.5 rounded-md border border-amber-500/30 font-bold">
-                            🌧️ 雨天推車爆買首選
+                            🌧️ 室內順向零折返（已刪 HEP FIVE）
                           </span>
                         </div>
                         <p className="text-stone-300 leading-relaxed">
-                          <strong>【核心省時策略】</strong>：JR 大阪站／梅田地下街直通，全程室內無風雨。依序從<strong>「地點 ① LUCUA（7F FREAK'S STORE NAUTICA JP / 6F TNF+ 紫標 / 3F BEAMS）」➔「地點 ② 阪急 B1（伴手禮天花板）」➔「地點 ③ HEP FIVE（5F Carhartt WIP / 7F 摩天輪）」</strong>順向逛完，再搭地鐵直達回飯店！
+                          <strong>【Day 5 順遊策略】</strong>：從池田泡麵博物館搭阪急到梅田，依序<strong>「① 12:30 美々卯 LUCUA 10F（已訂位 3FXK6W）＋ LUCUA 1100 逛街」➔「② 阪急 3F The Row ＆ B2 ÉCHIRÉ（情人節展期 B1/B2 限時 30 分）」➔「③ ROUND1 梅田店夾娃娃（17:15 準時撤退）」</strong>，17:20 回飯店放貨休息再吃 18:30 しゃぶ亭！
                         </p>
                       </div>
 
@@ -1693,30 +1996,30 @@ function App() {
                         {[
                           {
                             step: '地點 ①',
-                            time: '15:30 - 17:15',
-                            title: 'LUCUA 1100 ＆ LUCUA osaka（TNF紫標 / FREAK\'S STORE / BEAMS）',
-                            transit: '🚇 三宮搭 JR 22 分直達大阪站（或心齋橋搭御堂筋線 6 分）出剪票口地下通道直達',
-                            desc: '【阿圓激推 No.1 百貨＋日牌大本營】直衝 7F FREAK\'S STORE（NAUTICA JP 專區超大）、6F THE NORTH FACE+ 關西旗艦店（入手日本限定紫標 Purple Label 工裝褲）、3F BEAMS，9F 蔦屋書店有超美星巴克可歇腳。',
-                            tags: ['TNF 紫標 (6F)', 'FREAK\'S STORE (7F)', 'NAUTICA JP', 'BEAMS (3F)', 'Bshop (4F)', '蔦屋書店 (9F)'],
+                            time: '12:30 - 15:00',
+                            title: '美々卯 LUCUA 10F（已訂位）➔ LUCUA 1100 ＆ LUCUA osaka',
+                            transit: '🚆 阪急池田站搭急行約 20 分直達大阪梅田站，連通道直達 LUCUA',
+                            desc: '【午餐已訂位 3FXK6W＋日牌大本營】12:30 先在 10F 美々卯吃にぎわい定食，餐後順逛 7F FREAK\'S STORE（NAUTICA JP）、6F THE NORTH FACE+ 紫標（Purple Label）、3F BEAMS，9F 蔦屋書店有星巴克可讓長輩歇腳。',
+                            tags: ['美々卯 10F (已訂位)', 'TNF 紫標 (6F)', 'FREAK\'S STORE (7F)', 'BEAMS (3F)', '蔦屋書店 (9F)'],
                             maps: 'https://www.google.com/maps/search/?api=1&query=LUCUA+osaka',
                           },
                           {
                             step: '地點 ②',
-                            time: '17:15 - 18:15',
-                            title: '阪急百貨 梅田總店（3F The Row 頂級靜奢 ＆ B1 神級伴手禮）',
-                            transit: '🚶 梅田地下街往東走 2 分鐘直達阪急百貨',
-                            desc: '【全關西 The Row 最齊專櫃＋伴手禮天花板】直衝 3 樓 The Row 官方專櫃，親自試揹神級 Margaux、Park Tote 與簡約樂福鞋；隨後搭手扶梯直下 B1/B2 掃貨 ÉCHIRÉ 頂級奶油餅乾與高級版 Pocky！',
-                            tags: ['The Row (3F 專櫃)', 'Margaux 包款', 'Park Tote', 'ÉCHIRÉ (艾許奶油)', 'Bâton d\'or'],
+                            time: '15:00 - 15:45',
+                            title: '阪急百貨 梅田總店（3F The Row ＆ B2 ÉCHIRÉ 限時 30 分）',
+                            transit: '🚶 梅田地下街往東步行 2–3 分鐘直達阪急百貨',
+                            desc: '【The Row 專櫃＋艾許奶油】先衝 3F The Row 看 Margaux、Park Tote；再下 B2 買 ÉCHIRÉ 艾許奶油餅乾（⚠️ 2/4 撞情人節巧克力展人潮高峰，B1/B2 快買不超過 30 分鐘）。',
+                            tags: ['The Row (3F)', 'ÉCHIRÉ (B2 艾許奶油)', 'Bâton d\'or (B1)', '限時 30 分'],
                             maps: 'https://www.google.com/maps/search/?api=1&query=Hankyu+Department+Store+Umeda',
                           },
                           {
                             step: '地點 ③',
-                            time: '18:15 - 19:15',
-                            title: 'HEP FIVE（5F Carhartt WIP 直營店 ➔ 7F 紅色摩天輪）',
-                            transit: '🚶 從阪急百貨往東步行 3 分鐘即達 HEP FIVE',
-                            desc: '【Carhartt 直營店＋摩天輪夜景】5F 有 Carhartt WIP 梅田官方直營店，販售日本限定帆布工裝夾克、牛仔寬褲與配件；7F 搭乘地標紅色巨大摩天輪俯瞰大阪梅田璀璨夜景！',
-                            tags: ['Carhartt WIP (5F)', 'BEAMS STREET (1F)', 'RED FERRIS WHEEL (7F 摩天輪)'],
-                            maps: 'https://www.google.com/maps/search/?api=1&query=HEP+FIVE+Osaka',
+                            time: '16:00 - 17:10',
+                            title: 'ROUND1 梅田店夾娃娃 ➔ 17:15 準時撤退回心齋橋放貨',
+                            transit: '🚶 從阪急百貨往東步行約 5 分鐘即達 ROUND1（原 HEP FIVE 已刪除）',
+                            desc: '【7 歲小孩最愛夾娃娃專區】最後 1 小時讓小孩盡興夾娃娃，17:15 準時收手！17:20 搭御堂筋線回心齋橋法拉格放戰利品喘口氣，18:20 輕裝步行 3 分鐘吃已訂位 18:30 しゃぶ亭。',
+                            tags: ['ROUND1 夾娃娃', '17:15 準時撤退', '17:45 回飯店放貨', '18:30 しゃぶ亭'],
+                            maps: 'https://www.google.com/maps/search/?api=1&query=ROUND1+Umeda+Osaka',
                           },
                         ].map((s, idx) => (
                           <div key={idx} className="bg-white/5 hover:bg-white/[0.08] p-3.5 sm:p-4 rounded-2xl border border-white/10 flex gap-3 items-start transition-all">
@@ -1756,11 +2059,11 @@ function App() {
                           <span className="font-bold text-indigo-300 text-sm">⏱️ 建議時段：14:00 - 18:30（全程約 3.5 小時）</span>
                           <span className="font-bold text-emerald-400">🚶 全程直線散步約 18 分鐘（一路向南零折返）</span>
                           <span className="bg-indigo-500/20 text-indigo-300 px-2.5 py-0.5 rounded-md border border-indigo-500/30 font-bold">
-                            ⛩️ 京都日潮精選路線（含 Day 2 傍晚精華）
+                            ⛩️ 京都日潮精選路線（含 Day 2 方案 B 快閃）
                           </span>
                         </div>
                         <p className="text-stone-300 leading-relaxed">
-                          <strong>【核心省時策略】</strong>：由北向南一條直線！從<strong>「地點 ① 烏丸御池新風館」➔「地點 ② 三條通 HUMAN MADE 藍瓶」➔「地點 ③ TNF STANDARD 紫標神褲」➔「地點 ④ NANGA SHOP KYOTO（Day2 排程）」➔「地點 ⑤ 河原町 KAPITAL」➔「地點 ⑥ 寺町通 LOFTMAN 蝴蝶褲」</strong>，一路順逛到底，零回頭路！
+                          <strong>【核心省時策略】</strong>：由北向南一條直線！從<strong>「地點 ① 烏丸御池新風館」➔「地點 ② 三條通 HUMAN MADE 藍瓶」➔「地點 ③ TNF STANDARD 紫標神褲」➔「地點 ④ NANGA SHOP KYOTO（Day2 方案 B 快閃）」➔「地點 ⑤ 河原町 KAPITAL」➔「地點 ⑥ 寺町通 LOFTMAN 蝴蝶褲」</strong>，一路順逛到底，零回頭路！
                         </p>
                       </div>
 
@@ -1795,11 +2098,11 @@ function App() {
                           },
                           {
                             step: '地點 ④',
-                            time: '16:50 - 17:35',
-                            title: 'NANGA SHOP KYOTO（京都直營店）',
+                            time: '13:40 - 14:15',
+                            title: 'NANGA SHOP KYOTO（Day 2 方案 B 快閃 30 分）',
                             transit: '🚶 阪急烏丸站步行 5 分鐘（京都市中京区瀬戸屋町471 1F）',
-                            desc: '【Day2 買 NANGA】11:00-19:00、週三休，Day2 週一 13:35-14:15 逛約 40 分鐘，AURORA 羽絨與 TAKIBI 系列一次看齊。',
-                            tags: ['NANGA 京都', 'AURORA DOWN', 'TAKIBI'],
+                            desc: '【Day2 方案 B 全員快閃】11:00-19:00、週三休。台灣先選好型號尺寸，上限 30 分鐘含退稅、14:15 準時撤離叫計程車（5 人需 2 台或 GO 大型車）直奔 teamLab 鎖免費置物櫃。',
+                            tags: ['NANGA 京都', '快閃上限 30 分', '14:15 撤離'],
                             maps: 'https://www.google.com/maps/search/?api=1&query=NANGA+SHOP+KYOTO',
                           },
                           {
@@ -2140,7 +2443,7 @@ function App() {
                       <span className="text-rose-500">🍜</span>
                     </h2>
                     <p className="text-stone-500 text-xs sm:text-sm mt-0.5">
-                      精選京阪神美食（避開牛肉專屬・含老辣妹推薦）
+                      精選京阪親子美食（2 位吃牛＋3 位不吃牛皆友善・含 Threads／IG ＆ 老辣妹推薦）
                     </p>
                   </div>
 
