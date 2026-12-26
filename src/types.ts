@@ -46,6 +46,7 @@ export interface Restaurant {
   source?: string;
   googleMapsUrl?: string;
   tagEmoji?: string;
+  photo?: string;
 }
 
 export interface NearbySupermarket {

@@ -39,10 +39,19 @@ interface ActivityPhotoEntry {
 // ─── Verified, Authentic Local Photos for Osaka-Kyoto-Kobe 7-Day Itinerary ───
 // All photos are verified local assets in public/images/, 100% matched to their actual venues.
 const ACTIVITY_PHOTOS: ActivityPhotoEntry[] = [
+  { category: 'food', keywords: ['焼肉力丸', '力丸'], photos: ['https://rimage.gnst.jp/rest/img/j07np2f10000/s_0n5l.jpg?format=auto&q=80&t=1495818963'] },
+  { category: 'food', keywords: ['すき焼き 藤もと', '藤もと'], photos: ['https://image.kkday.com/image/get/w_600%2Cc_fit/s1.kkday.com/product_216213/20241001174935_J5zAg/png'] },
+  { category: 'food', keywords: ['美々卯', '美美卯', 'Mimiu'], photos: ['https://mimiu.co.jp/upload/contents_image/lower/cv_onlinestore_akihuyu_pc.jpg'] },
+  { category: 'food', keywords: ['ミツヤ'], photos: ['https://genjitsutouhi.com/wp-content/uploads/2026/03/014a2a68c8bb493da55925df2b6799ef-768x576.jpeg'] },
+  { category: 'food', keywords: ['りくろー', '老爺爺起司蛋糕'], photos: ['https://maido-storage.oss-cn-hongkong.aliyuncs.com/maido/uploads/2022/07/osaka-souvenir-img19.jpg'] },
+  { category: 'food', keywords: ['よしむら'], photos: ['https://img.bigfang.tw/2023/03/1680175950-4efdd2f969559e8b1c92e99f32ded48e.jpg'] },
+  { category: 'food', keywords: ['HANANA', '鯛匠'], photos: ['https://www.leafkyoto.net/leaf/wp-content/uploads/2022/03/220323-hanana-1-1024x682.jpg'] },
+  { category: 'food', keywords: ['嵯峨豆腐 稻'], photos: ['https://attach.mobile01.com/attach/201907/mobile01-98158b12805dff831558e80503651d97.jpg'] },
+
   // ══ 1. 道頓堀 綜合燒肉（焼肉力丸・あぶりや・國產牛・豬雞海鮮）════════════
   {
     category: 'food',
-    keywords: ['焼肉力丸', '力丸', 'あぶりや', 'Aburiya', '綜合燒肉', '国産牛焼肉', '燒肉'],
+    keywords: ['あぶりや', 'Aburiya', '綜合燒肉', '国産牛焼肉'],
     photos: ['images/activities/aburiya_yakiniku.jpg'],
   },
   // ══ 1b. 道頓堀 蟹道樂（松葉蟹全蟹料理・巨大機械紅螃蟹）══════════════════
@@ -2638,6 +2647,11 @@ function App() {
                             : 'from-rose-400 via-pink-400 to-orange-300'
                         }`} />
 
+                        {restaurant.photo && (
+                          <img src={restaurant.photo} alt={restaurant.name} loading="lazy"
+                            className="w-full h-44 sm:h-52 object-cover"
+                            onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
+                        )}
                         <div className="p-5 sm:p-6 flex-1 flex flex-col space-y-3.5">
                           <div className="flex items-start justify-between gap-3">
                             <div className="flex-1 min-w-0">

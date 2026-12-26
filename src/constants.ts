@@ -346,6 +346,7 @@ export const RESTAURANTS: Restaurant[] = [
   // --- 2/5 除夕夜燒肉圍爐首選 ＆ 備案 ---
   {
     name: '焼肉力丸 心齋橋店 (2/5 除夕夜首選)',
+    photo: 'https://rimage.gnst.jp/rest/img/j07np2f10000/s_0n5l.jpg?format=auto&q=80&t=1495818963',
     category: '炭火燒肉吃到飽・110品牛豚雞海鮮',
     rating: 4.5,
     location: '心齋橋筋 2-1-32 Is ビル 4F（法拉格飯店步行約 5 分）',
@@ -358,6 +359,7 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     name: '国産牛焼肉食べ放題 あぶりや 道頓堀御堂筋店 (除夕備案)',
+    photo: 'images/activities/aburiya_yakiniku.jpg',
     category: '綜合燒肉・無煙沙發座',
     rating: 4.8,
     location: '道頓堀御堂筋（唐吉訶德御堂筋店 10F）',
@@ -372,6 +374,7 @@ export const RESTAURANTS: Restaurant[] = [
   // --- 老辣妹 心齋橋 / 美國村 / 道頓堀 美食推薦 ---
   {
     name: 'たこ焼き道楽わなか 道頓堀店',
+    photo: 'https://cdn.macaro-ni.jp/image/summary/124/124092/IDqXtJKIROiMFRDnUe4lnDwrFyCUZxgONXBeiIkS.jpg',
     category: '章魚燒',
     rating: 4.5,
     location: '道頓堀（近千日前）',
@@ -384,6 +387,7 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     name: '元祖アイスドッグ (元祖冰淇淋熱狗)',
+    photo: 'https://prtimes.jp/i/2213/1398/resize/d2213-1398-113245-3.jpg',
     category: '街頭甜點',
     rating: 4.4,
     location: '美國村（三角公園旁）',
@@ -396,6 +400,7 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     name: '牛たん炭火焼 吉次 鰻谷店',
+    photo: 'https://pgw.udn.com.tw/gw/photo.php?u=https://uc.udn.com.tw/photo/2024/11/21/0/30948957.jpg&x=0&y=0&sw=0&sh=0&sl=W&fw=800&exp=3600&w=800',
     category: '炭火燒牛舌',
     rating: 4.6,
     location: '東心齋橋 鰻谷（法拉格飯店步行 2 分）',
@@ -408,6 +413,7 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     name: '板前焼肉 一斗 東心斎橋店本館',
+    photo: 'https://svcstrg.cld.navitime.jp/imgfile/02301_r071517_01.jpg',
     category: '黑毛和牛燒肉',
     rating: 4.7,
     location: '東心齋橋（法拉格飯店步行 3 分）',
@@ -421,6 +427,7 @@ export const RESTAURANTS: Restaurant[] = [
 
   {
     name: 'すき焼き 藤もと (一人一鍋壽喜燒・Day 3 晚餐首選)',
+    photo: 'https://image.kkday.com/image/get/w_600%2Cc_fit/s1.kkday.com/product_216213/20241001174935_J5zAg/png',
     category: '壽喜燒・一人一鍋套餐',
     rating: 4.5,
     location: '北堀江1-6-24（心齋橋站步行 8 分、法拉格飯店步行約 10 分）',
@@ -434,6 +441,7 @@ export const RESTAURANTS: Restaurant[] = [
   // --- 老辣妹 心齋橋 / 道頓堀 串炸推薦 ---
   {
     name: '串かつだるま 心斎橋店 (小火車送餐・親子首選)',
+    photo: 'images/activities/kushikatsu_daruma.jpg',
     category: '元祖串炸・小火車送餐',
     rating: 4.5,
     location: '心齋橋筋（法拉格飯店步行 3 分）',
@@ -448,6 +456,7 @@ export const RESTAURANTS: Restaurant[] = [
   // --- 老辣妹 新世界 / 西成 美食推薦 ---
   {
     name: '串かつだるま 通天閣店 (新世界桌位首選)',
+    photo: 'images/activities/kushikatsu_daruma.jpg',
     category: '元祖串炸・地標桌位',
     rating: 4.4,
     location: '新世界（通天閣正下方）',
@@ -460,6 +469,7 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     name: '串かつだるま 新世界総本店',
+    photo: 'images/activities/kushikatsu_daruma.jpg',
     category: '元祖串炸・創始總店',
     rating: 4.3,
     location: '新世界 / 鏘鏘橫丁',
@@ -472,6 +482,7 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     name: '鉄板焼ホルモン やまき',
+    photo: 'https://nishinari-yamaki.com/assets/images/yamaki-grill.webp',
     category: '在地鐵板燒',
     rating: 4.5,
     location: '西成區（今池站旁）',
@@ -486,6 +497,7 @@ export const RESTAURANTS: Restaurant[] = [
   // --- 老辣妹 天滿 / 天神橋筋 美食推薦 ---
   {
     name: '西洋茶館 (British Tea House)',
+    photo: 'https://mikami-spika.net/wp-content/uploads/2021/01/IMG_4274-e1611155108238.jpg',
     category: '英倫復古喫茶',
     rating: 4.6,
     location: '天神橋筋商店街 / 扇町',
@@ -498,6 +510,7 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     name: '鳴門鯛焼本舗 天神橋3丁目店',
+    photo: 'https://arne.media/uploads/2021/05/72917079_127368995335850_7981206674540716525_n-675x675.jpg',
     category: '傳統鯛魚燒',
     rating: 4.4,
     location: '天神橋筋 3 丁目',
@@ -510,6 +523,7 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     name: '千鳥屋宗家 天滿店',
+    photo: 'https://makeshop-multi-images.akamaized.net/chidoriya/itemimages/000000000206_yCswR6e.jpg',
     category: '和菓子伴手禮',
     rating: 4.3,
     location: '天神橋筋',
@@ -522,6 +536,7 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     name: '和牛タン次郎 大阪天満店',
+    photo: 'https://prcdn.freetls.fastly.net/release_image/71393/6/71393-6-6f06186605b9078f678bcb9b0146ae82-2048x1367.jpg?format=jpeg&auto=webp&quality=85%2C65&width=1950&height=1350&fit=bounds',
     category: '和牛牛舌放題',
     rating: 4.5,
     location: '天滿',
@@ -536,6 +551,7 @@ export const RESTAURANTS: Restaurant[] = [
   // --- 經典親子與不吃牛人氣美食 ---
   {
     name: '美美卯 心齋橋店 (美々卯 Mimiu)',
+    photo: 'https://mimiu.co.jp/upload/contents_image/lower/cv_onlinestore_akihuyu_pc.jpg',
     category: '名物海鮮烏龍壽喜鍋',
     rating: 4.6,
     location: '心齋橋日航酒店 B2（心齋橋站 8 號出口直通・步行 6 分）',
@@ -548,6 +564,7 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     name: 'しゃぶ亭 心齋橋本店 (Shabu-Tei)',
+    photo: 'images/activities/shabutei_hotpot.jpg',
     category: '特選黑豬涮涮鍋・一人一鍋',
     rating: 4.5,
     location: '心齋橋筋 1-4-11（法拉格飯店步行 3 分）',
@@ -560,6 +577,7 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     name: '美々卯 梅田LUCUA店 (Mimiu・已訂位)',
+    photo: 'https://mimiu.co.jp/upload/contents_image/lower/cv_onlinestore_akihuyu_pc.jpg',
     category: '個人烏龍麵定食・半個室',
     rating: 4.4,
     location: 'ルクアイーレ 10F（梅田逛街順路）',
@@ -572,6 +590,7 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     name: '名代炸豬排 Katsukura (Porta / 四條寺町)',
+    photo: 'images/activities/katsukura_tonkatsu.jpg',
     category: '炸豬排定食',
     rating: 4.6,
     location: '京都車站 Porta / 四條寺町',
@@ -582,6 +601,7 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     name: '道頓堀 今井 本店',
+    photo: 'images/activities/imai_udon.jpg',
     category: '烏龍麵・高湯名店',
     rating: 4.5,
     location: '道頓堀（法善寺附近，週三・四公休）',
@@ -592,6 +612,7 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     name: '北極星蛋包飯 (心齋橋本店・Day 4 午餐首選)',
+    photo: 'images/activities/hokkyokusei_omurice.jpg',
     category: '蛋包飯創始店',
     rating: 4.4,
     location: '西心齋橋 2-7-27（飯店步行 8–10 分）',
@@ -602,6 +623,7 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     name: '心斎橋ミツヤ 心齋橋本店 (Day 4 午餐備案)',
+    photo: 'https://genjitsutouhi.com/wp-content/uploads/2026/03/014a2a68c8bb493da55925df2b6799ef-768x576.jpeg',
     category: '昭和復古洋食・免脫鞋大空間',
     rating: 3.8,
     location: '心齋橋筋 2-3-21（法拉格飯店步行 4 分）',
@@ -614,6 +636,7 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     name: 'どうとんぼり神座 京都ポルタ店 (Kamukura 神座拉麵)',
+    photo: 'images/activities/kamukura_ramen.jpg',
     category: '大白菜高湯拉麵・親子首選',
     rating: 4.5,
     location: '京都車站 Porta 地下街 西區（離飯店步行約 4 分鐘）',
@@ -626,6 +649,7 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     name: '% Arabica 嵐山',
+    photo: 'https://img.hanako.tokyo/2017/04/arabika-0001.jpg',
     category: '精品咖啡',
     rating: 4.5,
     location: '京都嵐山',
@@ -636,6 +660,7 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     name: '八重勝 (Yaekatsu)',
+    photo: 'https://lh3.ggpht.com/p/AF1QipOqulqfOV6cI_X_85KcUTkUUOdY_fciAwF48ydF=s1024',
     category: '老字號串炸',
     rating: 4.4,
     location: '新世界 (鏘鏘橫丁)',
@@ -646,6 +671,7 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     name: 'りくろーおじさん (老爺爺起司蛋糕)',
+    photo: 'https://maido-storage.oss-cn-hongkong.aliyuncs.com/maido/uploads/2022/07/osaka-souvenir-img19.jpg',
     category: '現烤起司蛋糕',
     rating: 4.5,
     location: '難波本店（09:00 開門）/ 大丸心齋橋',
@@ -656,6 +682,7 @@ export const RESTAURANTS: Restaurant[] = [
   },
   {
     name: '夫婦善哉',
+    photo: 'https://www.papa2.jp/wp-content/uploads/2026/12/40210.jpg',
     category: '百年紅豆湯圓',
     rating: 4.1,
     location: '法善寺橫丁',
