@@ -410,7 +410,8 @@ function getDayFoodMaps(day: number): { name: string; url: string }[] {
       ];
     case 3:
       return [
-        { name: '元祖串かつ だるま 心齋橋店（晚餐首選）', url: 'https://maps.google.com/?q=Kushikatsu+Daruma+Shinsaibashi' },
+        { name: 'すき焼き 藤もと（晚餐首選・先不訂位）', url: 'https://maps.google.com/?q=Sukiyaki+Fujimoto+Kitahorie+Osaka' },
+        { name: '元祖串かつ だるま 心齋橋店（備案）', url: 'https://maps.google.com/?q=Kushikatsu+Daruma+Shinsaibashi' },
         { name: '道頓堀 今井 本店（週二有開備案）', url: 'https://maps.google.com/?q=Dotonbori+Imai+Honten' },
         { name: '塩そば 時空 OSAKA（備案・現金）', url: 'https://maps.google.com/?q=Shio+Soba+Jiku+OSAKA' },
       ];
@@ -496,7 +497,7 @@ const DAY_ROUTES: Record<number, DayRouteConfig> = {
       { label: '天橋立', query: 'Amanohashidate View Land' },
       { label: '伊根舟屋', query: 'Ine Bay Sightseeing Boat' },
       { label: '心齋橋法拉格', query: 'HOTEL THE FLAG Shinsaibashi' },
-      { label: '串かつだるま', query: 'Kushikatsu Daruma Shinsaibashi' },
+      { label: 'すき焼き藤もと', query: 'Sukiyaki Fujimoto Kitahorie Osaka' },
     ],
   },
   4: {
